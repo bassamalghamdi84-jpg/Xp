@@ -1,345 +1,527 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XP Player</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
-    background: #0f1115;
-    color: #f4f7fb;
-    line-height: 1.5;
-  }
-  label { cursor: pointer; }
-
-  /* اخفاء أزرار الراديو */
-  .ctrl-radio {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0; height: 0;
-  }
-
-  .app { display: flex; min-height: 100vh; }
-
-  .sidebar {
-    width: 220px; flex: 0 0 220px;
-    background: #171a21; padding: 20px 14px;
-    border-left: 1px solid #232833;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; padding: 0 6px; }
-  .logo-badge {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, #00c2ff, #0066ff);
-    display: grid; place-items: center; font-weight: 800; color: #001018;
-  }
-  .logo h1 { font-size: 18px; margin: 0; }
-  .logo small { display: block; color: #8b93a7; font-size: 11px; }
-
-  .nav-btn {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px; border-radius: 12px;
-    color: #8b93a7; font-size: 14px; font-weight: 600;
-    user-select: none; -webkit-user-select: none;
-  }
-  .nav-btn:hover { background: #1b202a; color: #f4f7fb; }
-
-  .main { flex: 1; padding: 22px 26px; min-width: 0; }
-
-  .topbar { display: flex; gap: 12px; margin-bottom: 22px; align-items: center; }
-  .search {
-    flex: 1; background: #171a21; border: 1px solid #252b36;
-    border-radius: 14px; padding: 12px 16px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .search input {
-    flex: 1; background: transparent; border: 0; outline: 0;
-    color: #f4f7fb; font-size: 14px; font-family: inherit;
-  }
-  .btn {
-    display: inline-block; border-radius: 12px;
-    padding: 12px 18px; font-weight: 700;
-    font-size: 13px; text-align: center;
-    user-select: none; -webkit-user-select: none;
-    border: 0;
-  }
-  .btn-primary { background: #00c2ff; color: #00151c; }
-  .btn-ghost { background: #1e222b; color: #f4f7fb; border: 1px solid #2c3340; }
-
-  .view { display: none; }
-  .hero {
-    border-radius: 20px; padding: 30px;
-    background: linear-gradient(135deg, #003d55, #1b2a4a 60%, #3a1d00);
-    border: 1px solid #283141; margin-bottom: 26px;
-  }
-  .hero h2 { font-size: 28px; margin: 0 0 10px 0; }
-  .hero p { color: #b8c1d4; max-width: 540px; margin: 0 0 18px 0; line-height: 1.8; }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-  .section { margin-bottom: 26px; }
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .section-head h3 { font-size: 18px; margin: 0; }
-  .section-head .more { color: #00c2ff; font-size: 12px; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-
-  .channel, .poster {
-    display: block; background: #1e222b; border: 1px solid #272e3a;
-    border-radius: 14px; overflow: hidden;
-    user-select: none; -webkit-user-select: none;
-  }
-  .channel { padding: 16px 12px; text-align: center; }
-  .channel-logo {
-    width: 56px; height: 56px; border-radius: 14px;
-    margin: 0 auto 10px auto; display: grid; place-items: center;
-    font-size: 22px; background: #203449;
-  }
-  .channel b { display: block; font-size: 13px; }
-  .channel small { color: #8b93a7; font-size: 11px; }
-
-  .poster-img { height: 200px; display: grid; place-items: center; font-size: 32px;
-    background: linear-gradient(135deg, #1d2b3b, #33210f); }
-  .poster-info { padding: 10px 12px; }
-  .poster-info b { display: block; font-size: 13px; }
-  .poster-info small { color: #8b93a7; font-size: 11px; }
-
-  .settings-card { background: #171a21; border: 1px solid #252d3a; border-radius: 16px; padding: 20px; }
-  .settings-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 0; border-bottom: 1px solid #232a35;
-  }
-  .settings-row:last-child { border: 0; }
-  .settings-row b { font-size: 14px; display: block; }
-  .settings-row small { color: #8b93a7; font-size: 11px; }
-
-  /* النوافذ المنبثقة */
-  .overlay {
-    position: fixed; inset: 0;
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 50; padding: 18px;
-  }
-  .backdrop {
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,0.82);
-    cursor: default;
-  }
-  .modal {
-    position: relative; z-index: 1;
-    width: 100%; max-width: 520px;
-    background: #151922; border: 1px solid #2a3240;
-    border-radius: 20px; padding: 22px;
-    max-height: 90vh; overflow-y: auto;
-    cursor: default;
-  }
-  .modal h3 { margin: 0 0 16px 0; }
-  .field { margin-bottom: 12px; }
-  .field > label { display: block; font-size: 12px; color: #8b93a7; margin-bottom: 5px; }
-  .field input, .field select {
-    width: 100%; background: #0f1218; border: 1px solid #2a3240;
-    border-radius: 10px; padding: 11px 13px;
-    color: #f4f7fb; font-size: 13px; font-family: inherit;
-  }
-  .form-actions { display: flex; gap: 10px; margin-top: 14px; }
-  .form-actions > * { flex: 1; }
-
-  .player-box { background: #000; border-radius: 14px; padding: 40px 20px; text-align: center; }
-  .player-icon { font-size: 60px; color: #00c2ff; margin-bottom: 14px; }
-  .player-title { font-size: 18px; margin-bottom: 6px; }
-  .player-sub { color: #8b93a7; font-size: 12px; }
-
-  /* ===== تبديل الشاشات ===== */
-  #nav-home:checked ~ .app #view-home,
-  #nav-live:checked ~ .app #view-live,
-  #nav-movies:checked ~ .app #view-movies,
-  #nav-series:checked ~ .app #view-series,
-  #nav-settings:checked ~ .app #view-settings { display: block; }
-
-  #nav-home:checked ~ .app label[for="nav-home"],
-  #nav-live:checked ~ .app label[for="nav-live"],
-  #nav-movies:checked ~ .app label[for="nav-movies"],
-  #nav-series:checked ~ .app label[for="nav-series"],
-  #nav-settings:checked ~ .app label[for="nav-settings"] {
-    background: rgba(0,194,255,0.15); color: #00c2ff;
-  }
-
-  /* ===== فتح النوافذ ===== */
-  #modal-add:checked ~ #addOverlay,
-  #modal-player:checked ~ #playerOverlay { display: flex; }
-
-  @media (max-width: 800px) {
-    .app { flex-direction: column; }
-    .sidebar {
-      width: 100%; flex: 0 0 auto;
-      flex-direction: row; overflow-x: auto;
-      padding: 10px; border-left: 0;
-      border-bottom: 1px solid #232833;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>مشغل البث المباشر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#07111f',
+              900: '#0d1929',
+              850: '#101d2e',
+              800: '#14243a',
+              750: '#15243a',
+            },
+            burgundy: {
+              900: '#2d0d18',
+              800: '#461325',
+            },
+            goldAccent: {
+              DEFAULT: '#e7c268',
+              dark: '#c49d45',
+            },
+            emeraldAccent: {
+              DEFAULT: '#39d6a3',
+              dark: '#1fae83',
+              ink: '#052017'
+            }
+          }
+        }
+      }
     }
-    .logo { margin-bottom: 0; margin-left: 8px; flex-shrink: 0; }
-    .logo h1, .logo small { display: none; }
-    .nav-btn { padding: 10px; font-size: 12px; white-space: nowrap; }
-    .main { padding: 16px; }
-    .hero h2 { font-size: 22px; }
-    .hero { padding: 22px; }
-  }
-</style>
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(70, 19, 37, 0.42) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% -15%, #183451 0%, #07111f 62%);
+      color-scheme: dark;
+    }
+    .glass-surface {
+      background: linear-gradient(145deg, rgba(20, 36, 58, 0.88) 0%, rgba(13, 25, 41, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    }
+    .emerald-glow {
+      box-shadow: 0 8px 30px rgba(57, 214, 163, 0.28);
+    }
+    .gold-border {
+      border-color: rgba(231, 194, 104, 0.24);
+    }
+    .btn-hover {
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-hover:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-hover:active {
+      transform: translateY(0);
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen bg-navy-950 text-slate-100 font-sans antialiased py-7 px-4 sm:py-10">
 
-<!-- التحكم -->
-<input class="ctrl-radio" type="radio" name="nav" id="nav-home" checked>
-<input class="ctrl-radio" type="radio" name="nav" id="nav-live">
-<input class="ctrl-radio" type="radio" name="nav" id="nav-movies">
-<input class="ctrl-radio" type="radio" name="nav" id="nav-series">
-<input class="ctrl-radio" type="radio" name="nav" id="nav-settings">
-
-<input class="ctrl-radio" type="radio" name="modal" id="modal-none" checked>
-<input class="ctrl-radio" type="radio" name="modal" id="modal-add">
-<input class="ctrl-radio" type="radio" name="modal" id="modal-player">
-
-<div class="app">
-  <aside class="sidebar">
-    <div class="logo">
-      <div class="logo-badge">XP</div>
-      <div><h1>XP Player</h1><small>مشغّل IPTV</small></div>
-    </div>
-    <label class="nav-btn" for="nav-home">⌂ الرئيسية</label>
-    <label class="nav-btn" for="nav-live">▶ البث المباشر</label>
-    <label class="nav-btn" for="nav-movies">🎬 الأفلام</label>
-    <label class="nav-btn" for="nav-series">📺 المسلسلات</label>
-    <label class="nav-btn" for="nav-settings">⚙ الإعدادات</label>
-    <label class="nav-btn" for="modal-add" style="color:#00c2ff;">＋ إضافة اشتراك</label>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div class="search">
-        <span>🔍</span>
-        <input placeholder="ابحث..." />
+  <main class="w-full max-w-[900px] mx-auto">
+    <!-- الترويسة -->
+    <header class="text-center mb-6 sm:mb-8 relative">
+      <div class="flex justify-end mb-2">
+        <button id="toggleAdminBtn" type="button" class="btn-hover inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-800/90 hover:bg-navy-750 text-slate-200 border gold-border text-xs font-bold cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-goldAccent">
+          <span class="w-2 h-2 rounded-full bg-goldAccent"></span>
+          <span>لوحة الأدمن</span>
+        </button>
       </div>
-      <label class="btn btn-primary" for="modal-add">＋ إضافة</label>
-    </div>
+      <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-emeraldAccent to-emeraldAccent-dark text-emeraldAccent-ink grid place-items-center text-2xl font-black emerald-glow select-none ring-1 ring-goldAccent/40" aria-hidden="true">
+        ▶
+      </div>
+      <!-- 1. العنوان الرئيسي -->
+      <h1 id="displayMainTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+        مشغل البث المباشر
+      </h1>
+      <!-- 2. الوصف الفرعي تحت العنوان -->
+      <p id="displaySubTitle" class="mt-2 text-sm sm:text-base text-slate-300/85">
+        اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر بجودة عالية
+      </p>
+    </header>
 
-    <!-- HOME -->
-    <section class="view" id="view-home">
-      <div class="hero">
-        <h2>مرحبًا بك في XP Player</h2>
-        <p>واجهة تعمل بدون JavaScript. اضغط على القوائم الجانبية أو أي بطاقة لفتح المشغّل.</p>
-        <div class="hero-actions">
-          <label class="btn btn-primary" for="modal-add">إضافة اشتراك</label>
-          <label class="btn btn-ghost" for="nav-live">استعراض القنوات</label>
+    <!-- بطاقة المشغل الرئيسية (نظيفة وخالية من أي ذكر لـ VLC أو رابط البث) -->
+    <section class="glass-surface border border-white/10 rounded-[22px] overflow-hidden" aria-label="مشغل البث">
+      
+      <!-- شاشة الفيديو بنسبة 16:9 -->
+      <div class="relative bg-black aspect-video w-full overflow-hidden">
+        <video id="video" playsinline preload="none" class="w-full h-full block bg-black" aria-label="فيديو البث المباشر"></video>
+        
+        <!-- طبقة التراكب التوضيحية في منتصف الشاشة -->
+        <div id="overlay" class="absolute inset-0 grid place-items-center p-5 text-center pointer-events-none bg-gradient-to-b from-burgundy-900/20 via-black/30 to-black/65">
+          <div class="max-w-lg px-5 py-4 sm:px-7 sm:py-5 rounded-2xl bg-navy-950/80 border gold-border backdrop-blur-md shadow-2xl">
+            <!-- 3. عنوان شاشة العرض في المنتصف -->
+            <strong id="displayScreenTitle" class="block text-base sm:text-lg font-extrabold text-goldAccent mb-1.5">
+              البث المباشر جاهز للتشغيل
+            </strong>
+            <!-- 4. النص الفرعي في وسط شاشة العرض -->
+            <span id="displayScreenSubtitle" class="block text-xs sm:text-sm text-slate-200 leading-relaxed">
+              اضغط على زر «تشغيل البث» بالأسفل لبدء المشاهدة المباشرة فورًا
+            </span>
+          </div>
         </div>
       </div>
-      <div class="section">
-        <div class="section-head"><h3>قنوات مباشرة</h3><label class="more" for="nav-live">عرض الكل</label></div>
-        <div class="grid">
-          <label class="channel" for="modal-player"><div class="channel-logo">⚽</div><b>XP Sports 1</b><small>رياضة</small></label>
-          <label class="channel" for="modal-player"><div class="channel-logo">📰</div><b>XP News</b><small>أخبار</small></label>
-          <label class="channel" for="modal-player"><div class="channel-logo">🎬</div><b>XP Cinema</b><small>أفلام</small></label>
-          <label class="channel" for="modal-player"><div class="channel-logo">🧸</div><b>XP Kids</b><small>أطفال</small></label>
+
+      <!-- قسم الأزرار الرئيسية -->
+      <div class="p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+          <!-- 5. نص زر التشغيل الرئيسي -->
+          <button id="playButton" type="button" class="btn-hover w-full sm:w-auto min-h-[50px] px-8 py-3.5 rounded-xl bg-gradient-to-l from-emeraldAccent to-emeraldAccent-dark text-emeraldAccent-ink font-extrabold text-base cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 shadow-lg shadow-emeraldAccent/20">
+            تشغيل البث
+          </button>
         </div>
-      </div>
-      <div class="section">
-        <div class="section-head"><h3>أفلام مميزة</h3><label class="more" for="nav-movies">عرض الكل</label></div>
-        <div class="grid">
-          <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 1</b><small>2024</small></div></label>
-          <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 2</b><small>2023</small></div></label>
-          <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 3</b><small>2025</small></div></label>
-        </div>
+
+        <!-- 6. النص التوضيحي تحت الزر -->
+        <p id="status" role="status" aria-live="polite" class="min-h-[24px] mt-4 text-xs sm:text-sm text-slate-300/90 font-medium">
+          اضغط على الزر أعلاه لبدء تشغيل البث المباشر تلقائيًا.
+        </p>
       </div>
     </section>
 
-    <!-- LIVE -->
-    <section class="view" id="view-live">
-      <div class="section-head"><h3>البث المباشر</h3></div>
-      <div class="grid">
-        <label class="channel" for="modal-player"><div class="channel-logo">⚽</div><b>XP Sports 1</b><small>رياضة</small></label>
-        <label class="channel" for="modal-player"><div class="channel-logo">🏀</div><b>XP Sports 2</b><small>رياضة</small></label>
-        <label class="channel" for="modal-player"><div class="channel-logo">📰</div><b>XP News</b><small>أخبار</small></label>
-        <label class="channel" for="modal-player"><div class="channel-logo">🎬</div><b>XP Cinema</b><small>أفلام</small></label>
-        <label class="channel" for="modal-player"><div class="channel-logo">🧸</div><b>XP Kids</b><small>أطفال</small></label>
-        <label class="channel" for="modal-player"><div class="channel-logo">🌍</div><b>XP Docu</b><small>وثائقي</small></label>
+    <!-- لوحة الأدمن المستقلة (مخفية افتراضيًا عن الزوار) -->
+    <section id="adminPanel" hidden class="mt-6 glass-surface border gold-border rounded-[22px] p-5 sm:p-6 transition-all" aria-label="لوحة الأدمن">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-5 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-goldAccent animate-pulse"></span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">لوحة الأدمن — التحكم بالرابط والنصوص</h2>
+        </div>
+        <button id="closeAdminBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold cursor-pointer">
+          إغلاق اللوحة
+        </button>
+      </div>
+
+      <!-- قسم رابط البث -->
+      <div class="mb-6 pb-5 border-b border-white/10">
+        <label for="adminStreamUrl" class="block mb-2 text-xs sm:text-sm font-bold text-goldAccent">
+          رابط البث المباشر (HLS / M3U8)
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input 
+            id="adminStreamUrl" 
+            type="url" 
+            inputmode="url" 
+            autocomplete="off" 
+            spellcheck="false"
+            dir="ltr"
+            placeholder="https://example.com/live/stream.m3u8"
+            class="w-full min-w-0 flex-1 px-3.5 py-3 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-left text-xs sm:text-sm font-mono outline-none transition focus:border-emeraldAccent focus:ring-2 focus:ring-emeraldAccent/20"
+          >
+          <button id="copyAdminUrlBtn" type="button" class="btn-hover min-h-[46px] px-4 py-2.5 rounded-xl bg-navy-750 text-slate-100 border border-white/10 font-bold text-xs sm:text-sm cursor-pointer">
+            نسخ الرابط
+          </button>
+        </div>
+      </div>
+
+      <!-- قسم تخصيص نصوص الواجهة السبعة -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-extrabold text-emeraldAccent">تخصيص نصوص الواجهة الرئيسية</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 1 -->
+          <div>
+            <label for="inputMainTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
+              1. العنوان الرئيسي
+            </label>
+            <input id="inputMainTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+
+          <!-- 2 -->
+          <div>
+            <label for="inputSubTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
+              2. الوصف الفرعي تحت العنوان
+            </label>
+            <input id="inputSubTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+
+          <!-- 3 -->
+          <div>
+            <label for="inputScreenTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
+              3. عنوان شاشة العرض في المنتصف
+            </label>
+            <input id="inputScreenTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+
+          <!-- 4 -->
+          <div>
+            <label for="inputScreenSubtitle" class="block mb-1.5 text-xs font-bold text-slate-200">
+              4. النص الفرعي في وسط شاشة العرض
+            </label>
+            <input id="inputScreenSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+
+          <!-- 5 -->
+          <div>
+            <label for="inputButtonText" class="block mb-1.5 text-xs font-bold text-slate-200">
+              5. نص زر التشغيل الرئيسي
+            </label>
+            <input id="inputButtonText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+
+          <!-- 6 -->
+          <div>
+            <label for="inputHelperText" class="block mb-1.5 text-xs font-bold text-slate-200">
+              6. النص التوضيحي تحت الزر
+            </label>
+            <input id="inputHelperText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div>
+          <label for="inputFooterText" class="block mb-1.5 text-xs font-bold text-slate-200">
+            7. نص التذييل في نهاية التصميم
+          </label>
+          <input id="inputFooterText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
+        </div>
+      </div>
+
+      <!-- أزرار الحفظ والاستعادة -->
+      <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <button id="saveAllAdminBtn" type="button" class="btn-hover flex-1 min-h-[48px] px-6 py-3 rounded-xl bg-emeraldAccent text-emeraldAccent-ink font-extrabold text-xs sm:text-sm cursor-pointer shadow-lg shadow-emeraldAccent/15">
+          حفظ الرابط وجميع النصوص
+        </button>
+        <button id="restoreDefaultsBtn" type="button" class="btn-hover sm:w-auto min-h-[48px] px-5 py-3 rounded-xl bg-burgundy-800/90 hover:bg-burgundy-800 text-amber-100 border gold-border font-bold text-xs sm:text-sm cursor-pointer">
+          استعادة النصوص الافتراضية
+        </button>
+      </div>
+
+      <p id="adminStatus" role="status" aria-live="polite" class="min-h-[20px] mt-3.5 text-xs text-emeraldAccent font-semibold"></p>
+
+      <div class="mt-3 p-3.5 rounded-xl border border-goldAccent/25 bg-goldAccent/[0.05] text-amber-200/90 text-xs leading-relaxed">
+        ملاحظة للأدمن: يتم حفظ رابط البث وجميع التعديلات النصية في المتصفح وتنعكس فورًا على شاشة الزوار دون إظهار الرابط لهم.
       </div>
     </section>
 
-    <!-- MOVIES -->
-    <section class="view" id="view-movies">
-      <div class="section-head"><h3>الأفلام</h3></div>
-      <div class="grid">
-        <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 1</b><small>2024</small></div></label>
-        <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 2</b><small>2023</small></div></label>
-        <label class="poster" for="modal-player"><div class="poster-img">🎞</div><div class="poster-info"><b>فيلم تجريبي 3</b><small>2025</small></div></label>
-      </div>
-    </section>
-
-    <!-- SERIES -->
-    <section class="view" id="view-series">
-      <div class="section-head"><h3>المسلسلات</h3></div>
-      <div class="grid">
-        <label class="poster" for="modal-player"><div class="poster-img">📺</div><div class="poster-info"><b>مسلسل تجريبي 1</b><small>2024</small></div></label>
-        <label class="poster" for="modal-player"><div class="poster-img">📺</div><div class="poster-info"><b>مسلسل تجريبي 2</b><small>2023</small></div></label>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="view" id="view-settings">
-      <div class="section-head"><h3>الإعدادات</h3></div>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div><b>الاشتراكات</b><small>إدارة قوائم M3U و Xtream</small></div>
-          <label class="btn btn-ghost" for="modal-add">إضافة</label>
-        </div>
-        <div class="settings-row">
-          <div><b>تحديث EPG</b><small>دليل البرامج</small></div>
-          <span class="btn btn-ghost">تحديث</span>
-        </div>
-        <div class="settings-row">
-          <div><b>اللغة</b><small>العربية</small></div>
-          <span class="btn btn-ghost">تغيير</span>
-        </div>
-      </div>
-    </section>
+    <!-- 7. نص التذييل في نهاية التصميم -->
+    <footer id="displayFooterText" class="mt-5 text-center text-xs sm:text-sm text-slate-400 px-2 leading-relaxed">
+      مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.
+    </footer>
   </main>
-</div>
 
-<!-- نافذة إضافة اشتراك -->
-<div class="overlay" id="addOverlay">
-  <label class="backdrop" for="modal-none"></label>
-  <div class="modal">
-    <h3>إضافة اشتراك IPTV</h3>
-    <div class="field"><label>اسم القائمة</label><input placeholder="اشتراكي الرئيسي" /></div>
-    <div class="field"><label>النوع</label><select><option>Xtream Codes</option><option>M3U</option></select></div>
-    <div class="field"><label>الرابط</label><input placeholder="http://example.com:8080" dir="ltr" /></div>
-    <div class="field"><label>اسم المستخدم</label><input placeholder="username" dir="ltr" /></div>
-    <div class="field"><label>كلمة المرور</label><input type="password" placeholder="password" dir="ltr" /></div>
-    <div class="form-actions">
-      <label class="btn btn-ghost" for="modal-none">إلغاء</label>
-      <label class="btn btn-primary" for="modal-none">حفظ</label>
-    </div>
-  </div>
-</div>
+  <script>
+    (() => {
+      const URL_STORAGE_KEY = 'live_stream_admin_url_v3';
+      const TEXTS_STORAGE_KEY = 'live_stream_admin_texts_v3';
 
-<!-- نافذة المشغّل -->
-<div class="overlay" id="playerOverlay">
-  <label class="backdrop" for="modal-none"></label>
-  <div class="modal" style="background:#0a0e14;">
-    <div class="player-box">
-      <div class="player-icon">▶</div>
-      <div class="player-title">تشغيل المحتوى</div>
-      <div class="player-sub">هذا نموذج تصميم فقط</div>
-    </div>
-    <div class="form-actions">
-      <label class="btn btn-ghost" for="modal-none">▶ تشغيل</label>
-      <label class="btn btn-ghost" for="modal-none">🔊</label>
-      <label class="btn btn-ghost" for="modal-none">CC</label>
-      <label class="btn btn-primary" for="modal-none">إغلاق</label>
-    </div>
-  </div>
-</div>
+      const DEFAULT_STREAM_URL = 'https://alf554562.online/live/FZ056157913/926856427483/677026.m3u8';
 
+      const DEFAULT_TEXTS = {
+        mainTitle: 'مشغل البث المباشر',
+        subTitle: 'اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر بجودة عالية',
+        screenTitle: 'البث المباشر جاهز للتشغيل',
+        screenSubtitle: 'اضغط على زر «تشغيل البث» بالأسفل لبدء المشاهدة المباشرة فورًا',
+        buttonText: 'تشغيل البث',
+        helperText: 'اضغط على الزر أعلاه لبدء تشغيل البث المباشر تلقائيًا.',
+        footerText: 'مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.'
+      };
+
+      // عناصر العرض في الواجهة
+      const displayMainTitle = document.getElementById('displayMainTitle');
+      const displaySubTitle = document.getElementById('displaySubTitle');
+      const displayScreenTitle = document.getElementById('displayScreenTitle');
+      const displayScreenSubtitle = document.getElementById('displayScreenSubtitle');
+      const playButton = document.getElementById('playButton');
+      const status = document.getElementById('status');
+      const displayFooterText = document.getElementById('displayFooterText');
+
+      // عناصر لوحة الأدمن
+      const adminPanel = document.getElementById('adminPanel');
+      const toggleAdminBtn = document.getElementById('toggleAdminBtn');
+      const closeAdminBtn = document.getElementById('closeAdminBtn');
+      const adminStreamUrl = document.getElementById('adminStreamUrl');
+      const copyAdminUrlBtn = document.getElementById('copyAdminUrlBtn');
+      const saveAllAdminBtn = document.getElementById('saveAllAdminBtn');
+      const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
+      const adminStatus = document.getElementById('adminStatus');
+
+      const inputMainTitle = document.getElementById('inputMainTitle');
+      const inputSubTitle = document.getElementById('inputSubTitle');
+      const inputScreenTitle = document.getElementById('inputScreenTitle');
+      const inputScreenSubtitle = document.getElementById('inputScreenSubtitle');
+      const inputButtonText = document.getElementById('inputButtonText');
+      const inputHelperText = document.getElementById('inputHelperText');
+      const inputFooterText = document.getElementById('inputFooterText');
+
+      /**
+       * جلب رابط البث المحفوظ في التخزين المحلي
+       */
+      function loadSavedUrl() {
+        try {
+          const saved = localStorage.getItem(URL_STORAGE_KEY);
+          return saved && saved.trim() ? saved.trim() : DEFAULT_STREAM_URL;
+        } catch {
+          return DEFAULT_STREAM_URL;
+        }
+      }
+
+      /**
+       * جلب النصوص السبعة المحفوظة أو القيم الافتراضية
+       */
+      function loadSavedTexts() {
+        try {
+          const raw = localStorage.getItem(TEXTS_STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_TEXTS };
+          const parsed = JSON.parse(raw);
+          return {
+            mainTitle: parsed.mainTitle?.trim() || DEFAULT_TEXTS.mainTitle,
+            subTitle: parsed.subTitle?.trim() || DEFAULT_TEXTS.subTitle,
+            screenTitle: parsed.screenTitle?.trim() || DEFAULT_TEXTS.screenTitle,
+            screenSubtitle: parsed.screenSubtitle?.trim() || DEFAULT_TEXTS.screenSubtitle,
+            buttonText: parsed.buttonText?.trim() || DEFAULT_TEXTS.buttonText,
+            helperText: parsed.helperText?.trim() || DEFAULT_TEXTS.helperText,
+            footerText: parsed.footerText?.trim() || DEFAULT_TEXTS.footerText
+          };
+        } catch {
+          return { ...DEFAULT_TEXTS };
+        }
+      }
+
+      /**
+       * تطبيق النصوص على الواجهة الرئيسية وتعبئة حقول لوحة الأدمن
+       */
+      function applyTextsToUI(texts) {
+        displayMainTitle.textContent = texts.mainTitle;
+        document.title = texts.mainTitle;
+        displaySubTitle.textContent = texts.subTitle;
+        displayScreenTitle.textContent = texts.screenTitle;
+        displayScreenSubtitle.textContent = texts.screenSubtitle;
+        playButton.textContent = texts.buttonText;
+        setStatus(texts.helperText, false);
+        displayFooterText.textContent = texts.footerText;
+
+        inputMainTitle.value = texts.mainTitle;
+        inputSubTitle.value = texts.subTitle;
+        inputScreenTitle.value = texts.screenTitle;
+        inputScreenSubtitle.value = texts.screenSubtitle;
+        inputButtonText.value = texts.buttonText;
+        inputHelperText.value = texts.helperText;
+        inputFooterText.value = texts.footerText;
+      }
+
+      /**
+       * تحديث نص الحالة أسفل زر التشغيل
+       */
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        if (isError) {
+          status.classList.remove('text-slate-300/90');
+          status.classList.add('text-rose-300');
+        } else {
+          status.classList.remove('text-rose-300');
+          status.classList.add('text-slate-300/90');
+        }
+      }
+
+      /**
+       * تحديث رسالة الحالة داخل لوحة الأدمن
+       */
+      function setAdminStatus(message, isError = false) {
+        adminStatus.textContent = message;
+        if (isError) {
+          adminStatus.classList.remove('text-emeraldAccent');
+          adminStatus.classList.add('text-rose-300');
+        } else {
+          adminStatus.classList.remove('text-rose-300');
+          adminStatus.classList.add('text-emeraldAccent');
+        }
+      }
+
+      /**
+       * التحقق من صلاحية رابط البث
+       */
+      function validateUrl(rawValue) {
+        const value = (rawValue || '').trim();
+        try {
+          const url = new URL(value);
+          if (!['http:', 'https:'].includes(url.protocol)) {
+            throw new Error('Invalid protocol');
+          }
+          return url.href;
+        } catch {
+          return null;
+        }
+      }
+
+      /**
+       * فتح رابط البث في تبويب جديد بالمتصفح
+       */
+      function launchSilentVlcStream() {
+        const currentStored = loadSavedUrl();
+        const url = validateUrl(currentStored);
+
+        if (!url) {
+          setStatus('تعذّر بدء البث حاليًا، يرجى المحاولة لاحقًا.', true);
+          return;
+        }
+
+        const streamTab = window.open(url, '_blank', 'noopener,noreferrer');
+        if (streamTab) {
+          setStatus('تم فتح البث في تبويب جديد.');
+        } else {
+          setStatus('تعذّر فتح تبويب جديد؛ يرجى السماح بالنوافذ المنبثقة والمحاولة مجددًا.', true);
+        }
+      }
+
+      /**
+       * حفظ رابط البث وجميع النصوص السبعة في localStorage
+       */
+      function saveAllAdminSettings() {
+        const validUrl = validateUrl(adminStreamUrl.value);
+        if (!validUrl) {
+          setAdminStatus('الرجاء إدخال رابط HTTP أو HTTPS صالح قبل الحفظ.', true);
+          return;
+        }
+
+        const updatedTexts = {
+          mainTitle: inputMainTitle.value.trim() || DEFAULT_TEXTS.mainTitle,
+          subTitle: inputSubTitle.value.trim() || DEFAULT_TEXTS.subTitle,
+          screenTitle: inputScreenTitle.value.trim() || DEFAULT_TEXTS.screenTitle,
+          screenSubtitle: inputScreenSubtitle.value.trim() || DEFAULT_TEXTS.screenSubtitle,
+          buttonText: inputButtonText.value.trim() || DEFAULT_TEXTS.buttonText,
+          helperText: inputHelperText.value.trim() || DEFAULT_TEXTS.helperText,
+          footerText: inputFooterText.value.trim() || DEFAULT_TEXTS.footerText
+        };
+
+        try {
+          localStorage.setItem(URL_STORAGE_KEY, validUrl);
+          localStorage.setItem(TEXTS_STORAGE_KEY, JSON.stringify(updatedTexts));
+          adminStreamUrl.value = validUrl;
+          applyTextsToUI(updatedTexts);
+          setAdminStatus('تم حفظ رابط البث وجميع النصوص وتحديث الواجهة بنجاح.');
+        } catch {
+          setAdminStatus('تعذّر الحفظ في التخزين المحلي للمتصفح.', true);
+        }
+      }
+
+      /**
+       * استعادة النصوص الافتراضية السبعة وحفظها
+       */
+      function restoreDefaultTexts() {
+        const defaultsCopy = { ...DEFAULT_TEXTS };
+        try {
+          localStorage.setItem(TEXTS_STORAGE_KEY, JSON.stringify(defaultsCopy));
+        } catch {
+          // تجاهل أخطاء التخزين إن وجدت
+        }
+        applyTextsToUI(defaultsCopy);
+        setAdminStatus('تمت استعادة جميع النصوص الافتراضية بنجاح.');
+      }
+
+      /**
+       * نسخ رابط البث من لوحة الأدمن
+       */
+      function copyAdminUrl() {
+        const validUrl = validateUrl(adminStreamUrl.value);
+        if (!validUrl) {
+          setAdminStatus('تحقق من صحة الرابط قبل النسخ.', true);
+          return;
+        }
+
+        adminStreamUrl.focus();
+        adminStreamUrl.select();
+        adminStreamUrl.setSelectionRange(0, adminStreamUrl.value.length);
+
+        try {
+          if (document.execCommand('copy')) {
+            setAdminStatus('تم نسخ رابط البث إلى الحافظة.');
+            return;
+          }
+        } catch {
+          // الانتقال للطريقة البديلة
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(validUrl)
+            .then(() => setAdminStatus('تم نسخ رابط البث إلى الحافظة.'))
+            .catch(() => setAdminStatus('تم تحديد الرابط؛ انسخه يدويًا.', true));
+        } else {
+          setAdminStatus('تم تحديد الرابط؛ انسخه يدويًا.', true);
+        }
+      }
+
+      // تهيئة البيانات المحفوظة عند تحميل الصفحة
+      adminStreamUrl.value = loadSavedUrl();
+      applyTextsToUI(loadSavedTexts());
+
+      // ربط الأحداث
+      toggleAdminBtn.addEventListener('click', () => {
+        const isHidden = adminPanel.hasAttribute('hidden');
+        if (isHidden) {
+          adminPanel.removeAttribute('hidden');
+          adminStreamUrl.value = loadSavedUrl();
+          applyTextsToUI(loadSavedTexts());
+          setAdminStatus('');
+        } else {
+          adminPanel.setAttribute('hidden', '');
+        }
+      });
+
+      closeAdminBtn.addEventListener('click', () => {
+        adminPanel.setAttribute('hidden', '');
+      });
+
+      playButton.addEventListener('click', launchSilentVlcStream);
+      saveAllAdminBtn.addEventListener('click', saveAllAdminSettings);
+      restoreDefaultsBtn.addEventListener('click', restoreDefaultTexts);
+      copyAdminUrlBtn.addEventListener('click', copyAdminUrl);
+    })();
+  </script>
 </body>
 </html>
