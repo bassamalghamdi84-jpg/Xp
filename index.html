@@ -97,6 +97,12 @@
       </p>
     </header>
 
+    <!-- مربع الأزرار الإضافية -->
+    <section class="glass-surface border border-white/10 rounded-[22px] p-4 sm:p-6 mb-5" aria-label="روابط البث الإضافية">
+      <h2 class="text-lg font-extrabold text-goldAccent mb-4">قنوات البث</h2>
+      <div id="customButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+    </section>
+
     <!-- بطاقة المشغل الرئيسية (نظيفة وخالية من أي ذكر لـ VLC أو رابط البث) -->
     <section class="glass-surface border border-white/10 rounded-[22px] overflow-hidden" aria-label="مشغل البث">
       
@@ -167,6 +173,16 @@
             نسخ الرابط
           </button>
         </div>
+      </div>
+
+      <!-- إدارة أزرار القنوات -->
+      <div class="mb-6 pb-5 border-b border-white/10">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <h3 class="text-sm font-extrabold text-emeraldAccent">إدارة أزرار القنوات</h3>
+          <button id="addStreamButton" type="button" class="btn-hover px-4 py-2 rounded-lg bg-emeraldAccent text-emeraldAccent-ink text-xs font-extrabold">إضافة زر</button>
+        </div>
+        <div id="adminStreamButtons" class="space-y-3"></div>
+        <p class="mt-2 text-xs text-slate-400">يمكنك إضافة أو حذف الأزرار وتحديد اسم ورابط لكل زر.</p>
       </div>
 
       <!-- قسم تخصيص نصوص الواجهة السبعة -->
@@ -259,8 +275,10 @@
     (() => {
       const URL_STORAGE_KEY = 'live_stream_admin_url_v3';
       const TEXTS_STORAGE_KEY = 'live_stream_admin_texts_v3';
+      const BUTTONS_STORAGE_KEY = 'live_stream_custom_buttons_v1';
+      const ADMIN_PASSWORD = '2121';
 
-      const DEFAULT_STREAM_URL = 'https://alf554562.online/live/FZ056157913/926856427483/677026.m3u8';
+      const DEFAULT_STREAM_URL = 'http://78.159.122.201/live/play/WkdWYVdWaExlV2hqYkZOVWREQTRjVVZoY1ZwNWVGWjJUa1phYTI5cVdrd3JWRGhaWkdWTFFtMWtORDA9/677026';
 
       const DEFAULT_TEXTS = {
         mainTitle: 'مشغل البث المباشر',
@@ -280,6 +298,9 @@
       const playButton = document.getElementById('playButton');
       const status = document.getElementById('status');
       const displayFooterText = document.getElementById('displayFooterText');
+      const customButtons = document.getElementById('customButtons');
+      const adminStreamButtons = document.getElementById('adminStreamButtons');
+      const addStreamButton = document.getElementById('addStreamButton');
 
       // عناصر لوحة الأدمن
       const adminPanel = document.getElementById('adminPanel');
@@ -419,6 +440,70 @@
         }
       }
 
+      // تحميل إعدادات أزرار القنوات الإضافية
+      function loadCustomButtons() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(BUTTONS_STORAGE_KEY) || 'null');
+          if (Array.isArray(saved)) return saved.slice(0, 30).map((item, i) => ({
+            label: String(item.label || `القناة ${i + 1}`).slice(0, 40),
+            url: String(item.url || '')
+          }));
+        } catch { /* استخدام الإعدادات الافتراضية */ }
+        return Array.from({ length: 5 }, (_, i) => ({ label: `القناة ${i + 1}`, url: i === 0 ? DEFAULT_STREAM_URL : '' }));
+      }
+
+      let streamButtons = loadCustomButtons();
+
+      function saveCustomButtons() {
+        try { localStorage.setItem(BUTTONS_STORAGE_KEY, JSON.stringify(streamButtons)); }
+        catch { setAdminStatus('تعذّر حفظ إعدادات الأزرار في المتصفح.', true); }
+        renderCustomButtons();
+        renderAdminStreamButtons();
+      }
+
+      function renderCustomButtons() {
+        customButtons.replaceChildren();
+        streamButtons.forEach((item, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'btn-hover min-h-[48px] px-3 py-3 rounded-xl bg-navy-800 border border-white/10 text-slate-100 font-bold text-sm';
+          button.textContent = item.label || `القناة ${index + 1}`;
+          button.addEventListener('click', () => {
+            const url = validateUrl(item.url);
+            if (!url) { setStatus('هذا الزر لا يحتوي على رابط صالح حتى الآن.', true); return; }
+            const tab = window.open(url, '_blank', 'noopener,noreferrer');
+            setStatus(tab ? 'تم فتح البث في تبويب جديد.' : 'تعذّر فتح تبويب جديد؛ اسمح بالنوافذ المنبثقة. ', !tab);
+          });
+          customButtons.appendChild(button);
+        });
+      }
+
+      function renderAdminStreamButtons() {
+        adminStreamButtons.replaceChildren();
+        streamButtons.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-1 sm:grid-cols-[1fr_2fr_auto] gap-2';
+          const label = document.createElement('input');
+          label.type = 'text'; label.maxLength = 40; label.value = item.label;
+          label.placeholder = `اسم الزر ${index + 1}`;
+          label.className = 'min-w-0 px-3 py-2.5 rounded-lg bg-[#081321] border border-white/10 text-slate-100 text-sm';
+          label.setAttribute('aria-label', `اسم الزر ${index + 1}`);
+          label.addEventListener('input', () => { streamButtons[index].label = label.value; renderCustomButtons(); });
+          const url = document.createElement('input');
+          url.type = 'url'; url.inputMode = 'url'; url.dir = 'ltr'; url.value = item.url;
+          url.placeholder = 'https://example.com/stream.m3u8';
+          url.className = 'min-w-0 px-3 py-2.5 rounded-lg bg-[#081321] border border-white/10 text-slate-100 text-left text-xs font-mono';
+          url.setAttribute('aria-label', `رابط الزر ${index + 1}`);
+          url.addEventListener('input', () => { streamButtons[index].url = url.value.trim(); });
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.textContent = 'حذف';
+          remove.className = 'px-4 py-2 rounded-lg bg-burgundy-800 text-amber-100 text-xs font-bold';
+          remove.addEventListener('click', () => { streamButtons.splice(index, 1); saveCustomButtons(); });
+          row.append(label, url, remove);
+          adminStreamButtons.appendChild(row);
+        });
+      }
+
       /**
        * حفظ رابط البث وجميع النصوص السبعة في localStorage
        */
@@ -442,6 +527,7 @@
         try {
           localStorage.setItem(URL_STORAGE_KEY, validUrl);
           localStorage.setItem(TEXTS_STORAGE_KEY, JSON.stringify(updatedTexts));
+          localStorage.setItem(BUTTONS_STORAGE_KEY, JSON.stringify(streamButtons));
           adminStreamUrl.value = validUrl;
           applyTextsToUI(updatedTexts);
           setAdminStatus('تم حفظ رابط البث وجميع النصوص وتحديث الواجهة بنجاح.');
@@ -499,12 +585,19 @@
       // تهيئة البيانات المحفوظة عند تحميل الصفحة
       adminStreamUrl.value = loadSavedUrl();
       applyTextsToUI(loadSavedTexts());
+      renderCustomButtons();
 
       // ربط الأحداث
       toggleAdminBtn.addEventListener('click', () => {
         const isHidden = adminPanel.hasAttribute('hidden');
         if (isHidden) {
+          const enteredPassword = window.prompt('أدخل كلمة مرور لوحة التحكم:');
+          if (enteredPassword !== ADMIN_PASSWORD) {
+            if (enteredPassword !== null) window.alert('كلمة المرور غير صحيحة.');
+            return;
+          }
           adminPanel.removeAttribute('hidden');
+          renderAdminStreamButtons();
           adminStreamUrl.value = loadSavedUrl();
           applyTextsToUI(loadSavedTexts());
           setAdminStatus('');
@@ -518,6 +611,11 @@
       });
 
       playButton.addEventListener('click', launchSilentVlcStream);
+      addStreamButton.addEventListener('click', () => {
+        if (streamButtons.length >= 30) { setAdminStatus('الحد الأقصى 30 زرًا.', true); return; }
+        streamButtons.push({ label: `القناة ${streamButtons.length + 1}`, url: '' });
+        saveCustomButtons();
+      });
       saveAllAdminBtn.addEventListener('click', saveAllAdminSettings);
       restoreDefaultsBtn.addEventListener('click', restoreDefaultTexts);
       copyAdminUrlBtn.addEventListener('click', copyAdminUrl);
