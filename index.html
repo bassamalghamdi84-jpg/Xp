@@ -1,625 +1,1774 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07111f">
-  <title>مشغل البث المباشر</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              950: '#07111f',
-              900: '#0d1929',
-              850: '#101d2e',
-              800: '#14243a',
-              750: '#15243a',
-            },
-            burgundy: {
-              900: '#2d0d18',
-              800: '#461325',
-            },
-            goldAccent: {
-              DEFAULT: '#e7c268',
-              dark: '#c49d45',
-            },
-            emeraldAccent: {
-              DEFAULT: '#39d6a3',
-              dark: '#1fae83',
-              ink: '#052017'
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background:
-        radial-gradient(circle at 15% 0%, rgba(70, 19, 37, 0.42) 0%, transparent 45%),
-        radial-gradient(ellipse at 50% -15%, #183451 0%, #07111f 62%);
-      color-scheme: dark;
-    }
-    .glass-surface {
-      background: linear-gradient(145deg, rgba(20, 36, 58, 0.88) 0%, rgba(13, 25, 41, 0.92) 100%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
-    }
-    .emerald-glow {
-      box-shadow: 0 8px 30px rgba(57, 214, 163, 0.28);
-    }
-    .gold-border {
-      border-color: rgba(231, 194, 104, 0.24);
-    }
-    .btn-hover {
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-    }
-    .btn-hover:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-    .btn-hover:active {
-      transform: translateY(0);
-    }
-  </style>
-</head>
-<body class="min-h-screen bg-navy-950 text-slate-100 font-sans antialiased py-7 px-4 sm:py-10">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الدعم والمساعدة الفورية | Plus Remote Hub</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Tajawal و Cairo لجمالية الخط العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- مكتبة PeerJS للاتصال المباشر WebRTC بين طرفين -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
-  <main class="w-full max-w-[900px] mx-auto">
-    <!-- الترويسة -->
-    <header class="text-center mb-6 sm:mb-8 relative">
-      <div class="flex justify-end mb-2">
-        <button id="toggleAdminBtn" type="button" class="btn-hover inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-800/90 hover:bg-navy-750 text-slate-200 border gold-border text-xs font-bold cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-goldAccent">
-          <span class="w-2 h-2 rounded-full bg-goldAccent"></span>
-          <span>لوحة الأدمن</span>
-        </button>
-      </div>
-      <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-emeraldAccent to-emeraldAccent-dark text-emeraldAccent-ink grid place-items-center text-2xl font-black emerald-glow select-none ring-1 ring-goldAccent/40" aria-hidden="true">
-        ▶
-      </div>
-      <!-- 1. العنوان الرئيسي -->
-      <h1 id="displayMainTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white">
-        مشغل البث المباشر
-      </h1>
-      <!-- 2. الوصف الفرعي تحت العنوان -->
-      <p id="displaySubTitle" class="mt-2 text-sm sm:text-base text-slate-300/85">
-        اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر بجودة عالية
-      </p>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#090d16',
+                        cardDark: 'rgba(17, 24, 39, 0.72)',
+                        neonCyan: '#06b6d4',
+                        neonGold: '#f59e0b',
+                        neonEmerald: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.10) 0%, transparent 45%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* تأثير الزجاج المصنفر */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-pill {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* توهج نيون وذهبي */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        }
+        .glow-gold {
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+        }
+
+        /* مؤشر التحدث الصوتي المتحرك */
+        @keyframes pulseWave {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1); }
+        }
+        .voice-bar {
+            animation: pulseWave 1s infinite ease-in-out;
+        }
+        .voice-bar:nth-child(2) { animation-delay: 0.15s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.3s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* منع التحديد أثناء الرسم على الكانفاس */
+        canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-white pb-16">
+
+    <!-- إشعار عائم (Toast Notification) بديل عن alert() -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <!-- الهيدر العلوي -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- الشعار واسم المنصة -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 to-amber-500 p-[2px] shadow-lg">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                        <i class="fa-solid fa-satellite-dish text-cyan-400 text-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="display-platform-name" class="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-white via-cyan-100 to-amber-300 bg-clip-text text-transparent">
+                            بوابة الدعم المباشر Plus
+                        </h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            متصل
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">مشاركة الشاشة الفورية أو التحكم الكامل عن بُعد</p>
+                </div>
+            </div>
+
+            <!-- أزرار الهيدر السريعة -->
+            <div class="flex items-center gap-2">
+                <button onclick="openQuickWhatsapp()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span class="hidden sm:inline">تواصل واتساب</span>
+                </button>
+                <button onclick="toggleAdminModal(true)" title="إعدادات المشرف السريعة" class="p-2.5 rounded-xl glass-pill hover:border-amber-400/50 text-amber-400 transition active:scale-95 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="text-xs font-bold hidden md:inline">إعدادات البلس</span>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <!-- مربع الأزرار الإضافية -->
-    <section class="glass-surface border border-white/10 rounded-[22px] p-4 sm:p-6 mb-5" aria-label="روابط البث الإضافية">
-      <h2 class="text-lg font-extrabold text-goldAccent mb-4">قنوات البث</h2>
-      <div id="customButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
-    </section>
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
 
-    <!-- بطاقة المشغل الرئيسية (نظيفة وخالية من أي ذكر لـ VLC أو رابط البث) -->
-    <section class="glass-surface border border-white/10 rounded-[22px] overflow-hidden" aria-label="مشغل البث">
-      
-      <!-- شاشة الفيديو بنسبة 16:9 -->
-      <div class="relative bg-black aspect-video w-full overflow-hidden">
-        <video id="video" playsinline preload="none" class="w-full h-full block bg-black" aria-label="فيديو البث المباشر"></video>
-        
-        <!-- طبقة التراكب التوضيحية في منتصف الشاشة -->
-        <div id="overlay" class="absolute inset-0 grid place-items-center p-5 text-center pointer-events-none bg-gradient-to-b from-burgundy-900/20 via-black/30 to-black/65">
-          <div class="max-w-lg px-5 py-4 sm:px-7 sm:py-5 rounded-2xl bg-navy-950/80 border gold-border backdrop-blur-md shadow-2xl">
-            <!-- 3. عنوان شاشة العرض في المنتصف -->
-            <strong id="displayScreenTitle" class="block text-base sm:text-lg font-extrabold text-goldAccent mb-1.5">
-              البث المباشر جاهز للتشغيل
-            </strong>
-            <!-- 4. النص الفرعي في وسط شاشة العرض -->
-            <span id="displayScreenSubtitle" class="block text-xs sm:text-sm text-slate-200 leading-relaxed">
-              اضغط على زر «تشغيل البث» بالأسفل لبدء المشاهدة المباشرة فورًا
-            </span>
-          </div>
+        <!-- محول التبويبين الرئيسيين (المقارنة والاختيار) -->
+        <section class="glass-panel rounded-3xl p-2 sm:p-2.5 max-w-3xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- زر التبويب الأول -->
+                <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 bg-gradient-to-l from-cyan-500/20 to-blue-600/20 border border-cyan-400/50 glow-cyan">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 bg-cyan-950/80 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
+                            <i class="fa-solid fa-bolt"></i> بدون تحميل برامج
+                        </span>
+                        <span class="text-xs text-slate-300 font-semibold">الطريقة الأولى</span>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-display text-cyan-400"></i>
+                        مشاركة الشاشة + مؤشر توجيه
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-1">مكالمة صوتية مع رسم ليزر حي فوق شاشة صاحبك</p>
+                </button>
+
+                <!-- زر التبويب الثاني -->
+                <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 hover:bg-white/5 border border-transparent">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-amber-950/80 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+                            <i class="fa-solid fa-computer-mouse"></i> تحكم كامل بالماوس
+                        </span>
+                        <span class="text-xs text-slate-400 font-semibold">الطريقة الثانية</span>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-laptop-code text-amber-400"></i>
+                        مركز التحكم (RustDesk / AnyDesk)
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">جلسة تحكم فعلي بالجهاز بعد موافقة الطرف الآخر</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- التبويب الأول: مشاركة الشاشة + مؤشر التوجيه الصوتي الحي    -->
+        <!-- ========================================================= -->
+        <section id="tab-content-1" class="space-y-5 animate-fadeIn">
+            
+            <!-- لوحة الربط المباشر WebRTC بين طرفين (PeerJS) -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 border-r-4 border-r-cyan-400 space-y-4">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-500/30 flex items-center gap-1.5">
+                                <i class="fa-solid fa-hashtag"></i>
+                                معرّف غرفتك: <span id="room-code-display" dir="ltr" class="font-mono tracking-wider text-white select-all">...</span>
+                            </span>
+                            <span id="webrtc-connection-badge" class="px-3 py-1 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                جاري تهيئة شبكة WebRTC...
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300">
+                            انسخ رابط الدعوة وأرسله لصاحبك، أو أدخل رقم غرفته للبدء بمكالمة صوتية ومشاركة شاشة مع رسم ليزر متزامن.
+                        </p>
+                    </div>
+
+                    <!-- حقل الانضمام لغرفة صديق -->
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
+                        <div class="relative flex-1 sm:w-48">
+                            <input type="text" id="remote-peer-id-input" dir="ltr" placeholder="أدخل رمز غرفة صديقك..."
+                                class="w-full bg-slate-950/90 border border-white/15 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-cyan-200 placeholder:text-slate-500 outline-none transition">
+                        </div>
+                        <button id="btn-join-room" onclick="connectToRemotePeer()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <span>اتصال بالغرفة</span>
+                        </button>
+                        <button onclick="copyRoomInviteLink()" title="نسخ رابط الدعوة المباشر" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span class="hidden sm:inline">رابط الدعوة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط إجراءات البث المباشر (الصوت + مشاركة الشاشة + الوضع التجريبي) -->
+                <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- زر بدء اتصال صوتي مباشر -->
+                        <button id="btn-start-audio" onclick="startLiveVoiceCall()" class="px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-headset"></i>
+                            <span id="start-audio-label">بدء اتصال صوتي مباشر</span>
+                        </button>
+
+                        <!-- زر مشاركة الشاشة للطرف المتصل -->
+                        <button id="btn-start-share" onclick="startRealScreenShare()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-desktop"></i>
+                            <span>مشاركة الشاشة للطرف المتصل</span>
+                        </button>
+                        <button id="btn-stop-share" onclick="stopRealScreenShare()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-stop"></i>
+                            <span>إيقاف بث الشاشة</span>
+                        </button>
+                    </div>
+
+                    <!-- مؤشر حالة البث أو الوضع التجريبي -->
+                    <div class="flex items-center gap-2">
+                        <span id="stream-status-badge" class="px-3 py-1.5 rounded-xl bg-slate-900/80 text-slate-300 text-xs font-bold border border-white/10">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400 ml-1"></i> الوضع التجريبي (Demo Mode)
+                        </span>
+                        <button id="btn-demo-mode" onclick="activateDemoMode()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+                            العودة للوضع التجريبي
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- عنصر الصوت المخفي لتشغيل صوت الطرف المتصل عبر WebRTC -->
+            <audio id="remote-audio-player" autoplay playsinline class="hidden"></audio>
+
+            <!-- منطقة العمل الرئيسية: شاشة العرض + شريط أدوات التوجيه -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- شريط أدوات التوجيه والرسم (يمين الشاشة في الديسكتوب وأعلى في الجوال) -->
+                <div class="lg:col-span-3 glass-panel rounded-3xl p-4 flex flex-col justify-between gap-4">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                            <h3 class="font-bold text-sm text-cyan-300 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye"></i> أدوات التأشير الحي
+                            </h3>
+                            <span class="text-[11px] text-slate-400">اسحب على الشاشة</span>
+                        </div>
+
+                        <!-- اختيار الأداة -->
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                            <button onclick="setDrawTool('laser')" id="tool-laser" class="tool-btn p-3 rounded-2xl bg-cyan-500/20 border border-cyan-400 text-white text-right flex items-center gap-3 transition">
+                                <div class="w-8 h-8 rounded-xl bg-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0">
+                                    <i class="fa-solid fa-wand-sparkles"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold">قلم ليزر متوهج</div>
+                                    <div class="text-[10px] text-cyan-200">يختفي تلقائياً بعد ثوانٍ</div>
+                                </div>
+                            </button>
+
+                            <button onclick="setDrawTool('pen')" id="tool-pen" class="tool-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 hover:border-white/25 text-slate-200 text-right flex items-center gap-3 transition">
+                                <div class="w-8 h-8 rounded-xl bg-slate-700/70 flex items-center justify-center text-amber-400 shrink-0">
+                                    <i class="fa-solid fa-pen"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold">قلم رسم ثابت</div>
+                                    <div class="text-[10px] text-slate-400">لتحديد الخيارات بوضوح</div>
+                                </div>
+                            </button>
+
+                            <button onclick="setDrawTool('arrow')" id="tool-arrow" class="tool-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 hover:border-white/25 text-slate-200 text-right flex items-center gap-3 transition">
+                                <div class="w-8 h-8 rounded-xl bg-slate-700/70 flex items-center justify-center text-emerald-400 shrink-0">
+                                    <i class="fa-solid fa-arrow-pointer"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold">سهم توجيه</div>
+                                    <div class="text-[10px] text-slate-400">اسحب لرسم سهم مباشر</div>
+                                </div>
+                            </button>
+
+                            <button onclick="setDrawTool('circle')" id="tool-circle" class="tool-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 hover:border-white/25 text-slate-200 text-right flex items-center gap-3 transition">
+                                <div class="w-8 h-8 rounded-xl bg-slate-700/70 flex items-center justify-center text-rose-400 shrink-0">
+                                    <i class="fa-regular fa-circle-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-extrabold">دائرة تركيز</div>
+                                    <div class="text-[10px] text-slate-400">حوط الزر المطلوب</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- اختيار اللون -->
+                        <div class="pt-1">
+                            <label class="block text-xs text-slate-400 mb-2 font-semibold">لون المؤشر:</label>
+                            <div class="flex items-center justify-between gap-2 bg-slate-900/70 p-2 rounded-2xl border border-white/5">
+                                <button onclick="setDrawColor('#06b6d4', this)" class="color-btn w-8 h-8 rounded-full bg-cyan-400 ring-2 ring-white scale-110 transition"></button>
+                                <button onclick="setDrawColor('#f59e0b', this)" class="color-btn w-8 h-8 rounded-full bg-amber-400 opacity-75 hover:opacity-100 transition"></button>
+                                <button onclick="setDrawColor('#10b981', this)" class="color-btn w-8 h-8 rounded-full bg-emerald-400 opacity-75 hover:opacity-100 transition"></button>
+                                <button onclick="setDrawColor('#f43f5e', this)" class="color-btn w-8 h-8 rounded-full bg-rose-500 opacity-75 hover:opacity-100 transition"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- زر مسح الرسم -->
+                    <button onclick="clearCanvas()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-800 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 border border-white/10 hover:border-rose-500/40 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-eraser"></i>
+                        <span>مسح جميع الرسومات</span>
+                    </button>
+                </div>
+
+                <!-- إطار شاشة العرض والكانفاس التفاعلي -->
+                <div class="lg:col-span-9 space-y-4">
+                    <div id="screen-stage" class="relative w-full aspect-video min-h-[320px] sm:min-h-[420px] rounded-3xl overflow-hidden glass-panel border border-cyan-500/30 shadow-2xl select-none">
+                        
+                        <!-- فيديو مشاركة الشاشة الحقيقية (مخفي حتى يبدأ البث) -->
+                        <video id="real-screen-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-contain bg-black z-0"></video>
+
+                        <!-- معاينة افتراضية تفاعلية لشاشة جوال/إعدادات الصديق للتجربة الفورية -->
+                        <div id="mock-screen-bg" class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950/60 p-4 sm:p-8 flex flex-col justify-between z-0">
+                            <!-- شريط حالة علوي وهمي للجهاز -->
+                            <div class="flex items-center justify-between text-xs text-slate-400 border-b border-white/10 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <span class="mr-2 font-semibold text-slate-300">شاشة جهاز الصديق (معاينة تفاعلية)</span>
+                                </div>
+                                <span class="font-mono text-cyan-400">1080p • 60FPS</span>
+                            </div>
+
+                            <!-- بطاقات إعدادات تجريبية داخل الشاشة ليقوم المستخدم بالتأشير عليها -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 my-auto max-w-2xl mx-auto w-full">
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                            <i class="fa-solid fa-wifi"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">إعدادات الشبكة والـ DNS</div>
+                                            <div class="text-xs text-slate-400">متصل • إشارة ممتازة</div>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-cyan-300 border border-cyan-500/20">اضغط هنا</span>
+                                </div>
+
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">تثبيت التطبيقات الموثوقة</div>
+                                            <div class="text-xs text-slate-400">يتطلب السماح من الإعدادات</div>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-[11px] text-amber-300 border border-amber-500/30">تفعيل</span>
+                                </div>
+
+                                <div class="sm:col-span-2 p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/20 text-center">
+                                    <p class="text-xs sm:text-sm text-cyan-200 font-medium">
+                                        <i class="fa-solid fa-hand-pointer ml-1.5 text-amber-400 animate-bounce"></i>
+                                        جرّب الرسم بالماوس أو بإصبعك فوق هذه الشاشة الآن! اختر "قلم الليزر" أو "الدائرة" من القائمة الجانبية.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-[11px] text-slate-500">
+                                ملاحظة: في المتصفح يمكنك رؤية الشاشة والتأشير بالليزر والصوت فقط لحماية خصوصية الأجهزة.
+                            </div>
+                        </div>
+
+                        <!-- طبقة الكانفاس للرسم والتوجيه فوق الفيديو أو المعاينة -->
+                        <canvas id="annotation-canvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+
+                        <!-- شارة المتحدث الصوتي ومستوى التردد داخل الشاشة -->
+                        <div class="absolute top-3 left-3 z-20 glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2.5 pointer-events-none">
+                            <div id="voice-indicator" class="flex items-end gap-0.5 h-3.5">
+                                <span id="vbar-1" class="w-1 h-1.5 bg-emerald-400 rounded-full transition-all duration-75"></span>
+                                <span id="vbar-2" class="w-1 h-2.5 bg-emerald-400 rounded-full transition-all duration-75"></span>
+                                <span id="vbar-3" class="w-1 h-3.5 bg-emerald-400 rounded-full transition-all duration-75"></span>
+                                <span id="vbar-4" class="w-1 h-2 bg-emerald-400 rounded-full transition-all duration-75"></span>
+                            </div>
+                            <span id="mic-status-label" class="text-[11px] font-bold text-slate-300">المايك جاهز للاتصال</span>
+                        </div>
+                    </div>
+
+                    <!-- شريط التحكم السفلي بالمكالمة -->
+                    <div class="glass-panel rounded-3xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <!-- زر المايكروفون -->
+                            <button id="btn-toggle-mic" onclick="toggleMicrophone()" class="px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95">
+                                <i id="mic-icon" class="fa-solid fa-microphone"></i>
+                                <span id="mic-btn-text">كتم الصوت</span>
+                            </button>
+
+                            <!-- زر نسخ رابط الدعوة -->
+                            <button onclick="copyRoomInviteLink()" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-link"></i>
+                                <span>نسخ رابط الدعوة</span>
+                            </button>
+                        </div>
+
+                        <!-- مؤقت الجلسة + زر إنهاء -->
+                        <div class="flex items-center gap-3 mr-auto sm:mr-0">
+                            <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 font-mono text-xs text-slate-300 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                                <span id="session-timer">00:00</span>
+                            </div>
+
+                            <button onclick="endLiveSession()" class="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/25 flex items-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-phone-slash"></i>
+                                <span>إنهاء الجلسة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- التبويب الثاني: مركز التحكم الكامل (RustDesk / AnyDesk)    -->
+        <!-- ========================================================= -->
+        <section id="tab-content-2" class="hidden space-y-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- البطاقة الرئيسية لإعداد جلسة التحكم الكامل (7 أعمدة) -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 space-y-5 border-t-4 border-t-amber-400">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-amber-400"></i>
+                                تجهيز جلسة تحكم كامل عن بُعد
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">اختر البرنامج ونوع جهاز صاحبك لتوليد رابط اتصال مباشر ورسالة دعوة جاهزة</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">
+                            تحكم فعلي
+                        </span>
+                    </div>
+
+                    <!-- الخطوة 1: اختيار أداة التحكم -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-300">1. اختر برنامج التحكم المفضّل:</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="selectRemoteApp('rustdesk')" id="app-btn-rustdesk" class="p-3.5 rounded-2xl bg-amber-500/20 border-2 border-amber-400 text-right transition flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">
+                                        <i class="fa-solid fa-shield-cat"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-extrabold text-white text-sm">RustDesk</div>
+                                        <div class="text-[11px] text-amber-200">مفتوح المصدر وسريع</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-circle-check text-amber-400 text-lg"></i>
+                            </button>
+
+                            <button type="button" onclick="selectRemoteApp('anydesk')" id="app-btn-anydesk" class="p-3.5 rounded-2xl bg-slate-800/60 border-2 border-white/10 hover:border-white/25 text-right transition flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-lg">
+                                        <i class="fa-solid fa-angles-left"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-extrabold text-slate-200 text-sm">AnyDesk</div>
+                                        <div class="text-[11px] text-slate-400">الأشهر والأكثر انتشاراً</div>
+                                    </div>
+                                </div>
+                                <i class="fa-regular fa-circle text-slate-500 text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 2: اختيار نوع جهاز الصديق -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-300">2. ما هو نوع جهاز صاحبك (الطرف الآخر)؟</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button type="button" onclick="selectDevice('android')" id="dev-btn-android" class="dev-btn p-3 rounded-2xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 flex flex-col items-center gap-1.5 transition">
+                                <i class="fa-brands fa-android text-xl text-emerald-400"></i>
+                                <span class="text-xs font-bold">أندرويد</span>
+                            </button>
+
+                            <button type="button" onclick="selectDevice('windows')" id="dev-btn-windows" class="dev-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 text-slate-300 hover:border-white/25 flex flex-col items-center gap-1.5 transition">
+                                <i class="fa-brands fa-windows text-xl text-sky-400"></i>
+                                <span class="text-xs font-bold">ويندوز</span>
+                            </button>
+
+                            <button type="button" onclick="selectDevice('mac')" id="dev-btn-mac" class="dev-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 text-slate-300 hover:border-white/25 flex flex-col items-center gap-1.5 transition">
+                                <i class="fa-brands fa-apple text-xl text-slate-200"></i>
+                                <span class="text-xs font-bold">ماك Mac</span>
+                            </button>
+
+                            <button type="button" onclick="selectDevice('iphone')" id="dev-btn-iphone" class="dev-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 text-slate-300 hover:border-white/25 flex flex-col items-center gap-1.5 transition">
+                                <i class="fa-solid fa-mobile-screen text-xl text-amber-400"></i>
+                                <span class="text-xs font-bold">آيفون iOS</span>
+                            </button>
+                        </div>
+
+                        <!-- تنبيه ذكي يظهر تلقائياً عند اختيار الآيفون -->
+                        <div id="ios-notice-box" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs leading-relaxed flex items-start gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base mt-0.5 shrink-0"></i>
+                            <div>
+                                <strong class="text-amber-300 block mb-0.5">تنبيه مهم لمستخدمي الآيفون (iOS):</strong>
+                                نظام آبل يمنع تحريك اللمس عن بُعد لأسباب أمنية. ستتمكن عبر RustDesk أو AnyDesk من <strong>مشاهدة شاشة الآيفون بوضوح تام</strong> وتوجيه صاحبك صوتياً أين يضغط، لكن لا يمكن التحكم باللمس نيابةً عنه.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 3: رمز الجلسة (ID) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="remote-id-input" class="text-xs font-bold text-slate-300">3. رمز الجلسة (ID) الخاص بجهاز صاحبك:</label>
+                            <button type="button" onclick="generateRandomSessionId()" class="text-xs text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-dice"></i> توليد رمز تجريبي سريع
+                            </button>
+                        </div>
+                        <div class="relative flex items-center">
+                            <input type="text" id="remote-id-input" value="482 910 735" dir="ltr" placeholder="مثال: 482 910 735"
+                                class="w-full bg-slate-950/80 border border-white/15 focus:border-amber-400 rounded-2xl px-4 py-3.5 text-center font-mono text-lg sm:text-xl font-extrabold tracking-widest text-amber-300 outline-none transition">
+                            <button type="button" onclick="copySessionIdOnly()" title="نسخ الرمز" class="absolute left-3 p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التنفيذ الفورية -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <!-- زر فتح التطبيق مباشرة عبر Deep Link -->
+                        <button type="button" onclick="launchRemoteDeepLink()" class="py-3.5 px-5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2.5 transition active:scale-95">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span id="launch-btn-label">فتح RustDesk والاتصال الآن</span>
+                        </button>
+
+                        <!-- زر نسخ رسالة دعوة واتساب منسقة -->
+                        <button type="button" onclick="copyWhatsappInviteMessage()" class="py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2.5 transition active:scale-95">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>نسخ رسالة دعوة واتساب</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- دليل الخطوات المصوّر والمبسط للطرف الآخر (5 أعمدة) -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-cyan-400"></i>
+                                دليل الموافقة للطرف الآخر
+                            </h3>
+                            <span id="guide-device-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+                                أندرويد
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            أرسل هذه الخطوات البسيطة لصاحبك ليمنحك صلاحية الدخول الآمن لجهازه:
+                        </p>
+
+                        <!-- قائمة الخطوات الديناميكية حسب الجهاز المختار -->
+                        <div id="dynamic-steps-list" class="space-y-3">
+                            <!-- يتم تعبئتها عبر JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- بطاقة أمان وخصوصية -->
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/20 space-y-1.5">
+                        <div class="flex items-center gap-2 text-xs font-bold text-cyan-300">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>تشفير كامل وتحكم مؤقت</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            الاتصال مشفر بالكامل من الطرف إلى الطرف، ويمكن لصاحبك إنهاء الجلسة وسحب الصلاحية بضغطة زر واحدة في أي لحظة.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- نافذة إعدادات المشرف المصغّرة (Admin Quick Panel Modal)    -->
+    <!-- ========================================================= -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-amber-400/30 space-y-5 animate-fadeIn">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-lg font-extrabold text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-crown"></i>
+                    لوحة تحكم البلس السريعة
+                </h3>
+                <button onclick="toggleAdminModal(false)" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المنصة أو الموقع:</label>
+                    <input type="text" id="admin-platform-name" value="بوابة الدعم المباشر Plus"
+                        class="w-full bg-slate-900/90 border border-white/15 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">رقم الواتساب للتواصل السريع (مع رمز الدولة):</label>
+                    <input type="text" id="admin-whatsapp-number" value="966500000000" dir="ltr" placeholder="9665xxxxxxxx"
+                        class="w-full bg-slate-900/90 border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-emerald-300 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">رابط تحميل برنامج الدعم المفضّل لديك:</label>
+                    <input type="text" id="admin-download-url" value="https://rustdesk.com" dir="ltr"
+                        class="w-full bg-slate-900/90 border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-300 outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="toggleAdminModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">
+                    إلغاء
+                </button>
+                <button onclick="saveAdminSettings()" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-amber-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg transition active:scale-95">
+                    حفظ وتطبيق التعديلات
+                </button>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <!-- قسم الأزرار الرئيسية -->
-      <div class="p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-          <!-- 5. نص زر التشغيل الرئيسي -->
-          <button id="playButton" type="button" class="btn-hover w-full sm:w-auto min-h-[50px] px-8 py-3.5 rounded-xl bg-gradient-to-l from-emeraldAccent to-emeraldAccent-dark text-emeraldAccent-ink font-extrabold text-base cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 shadow-lg shadow-emeraldAccent/20">
-            تشغيل البث
-          </button>
-        </div>
+    <script>
+        /* =====================================================================
+           1. الحالة العامة وإعدادات المنصة (State & Admin Config + LocalStorage)
+           ===================================================================== */
+        const STORAGE_KEY = 'plus_remote_hub_settings_v1';
 
-        <!-- 6. النص التوضيحي تحت الزر -->
-        <p id="status" role="status" aria-live="polite" class="min-h-[24px] mt-4 text-xs sm:text-sm text-slate-300/90 font-medium">
-          اضغط على الزر أعلاه لبدء تشغيل البث المباشر تلقائيًا.
-        </p>
-      </div>
-    </section>
-
-    <!-- لوحة الأدمن المستقلة (مخفية افتراضيًا عن الزوار) -->
-    <section id="adminPanel" hidden class="mt-6 glass-surface border gold-border rounded-[22px] p-5 sm:p-6 transition-all" aria-label="لوحة الأدمن">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-5 border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-goldAccent animate-pulse"></span>
-          <h2 class="text-base sm:text-lg font-extrabold text-white">لوحة الأدمن — التحكم بالرابط والنصوص</h2>
-        </div>
-        <button id="closeAdminBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold cursor-pointer">
-          إغلاق اللوحة
-        </button>
-      </div>
-
-      <!-- قسم رابط البث -->
-      <div class="mb-6 pb-5 border-b border-white/10">
-        <label for="adminStreamUrl" class="block mb-2 text-xs sm:text-sm font-bold text-goldAccent">
-          رابط البث المباشر (HLS / M3U8)
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input 
-            id="adminStreamUrl" 
-            type="url" 
-            inputmode="url" 
-            autocomplete="off" 
-            spellcheck="false"
-            dir="ltr"
-            placeholder="https://example.com/live/stream.m3u8"
-            class="w-full min-w-0 flex-1 px-3.5 py-3 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-left text-xs sm:text-sm font-mono outline-none transition focus:border-emeraldAccent focus:ring-2 focus:ring-emeraldAccent/20"
-          >
-          <button id="copyAdminUrlBtn" type="button" class="btn-hover min-h-[46px] px-4 py-2.5 rounded-xl bg-navy-750 text-slate-100 border border-white/10 font-bold text-xs sm:text-sm cursor-pointer">
-            نسخ الرابط
-          </button>
-        </div>
-      </div>
-
-      <!-- إدارة أزرار القنوات -->
-      <div class="mb-6 pb-5 border-b border-white/10">
-        <div class="flex items-center justify-between gap-3 mb-3">
-          <h3 class="text-sm font-extrabold text-emeraldAccent">إدارة أزرار القنوات</h3>
-          <button id="addStreamButton" type="button" class="btn-hover px-4 py-2 rounded-lg bg-emeraldAccent text-emeraldAccent-ink text-xs font-extrabold">إضافة زر</button>
-        </div>
-        <div id="adminStreamButtons" class="space-y-3"></div>
-        <p class="mt-2 text-xs text-slate-400">يمكنك إضافة أو حذف الأزرار وتحديد اسم ورابط لكل زر.</p>
-      </div>
-
-      <!-- قسم تخصيص نصوص الواجهة السبعة -->
-      <div class="space-y-4">
-        <h3 class="text-sm font-extrabold text-emeraldAccent">تخصيص نصوص الواجهة الرئيسية</h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- 1 -->
-          <div>
-            <label for="inputMainTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
-              1. العنوان الرئيسي
-            </label>
-            <input id="inputMainTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-
-          <!-- 2 -->
-          <div>
-            <label for="inputSubTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
-              2. الوصف الفرعي تحت العنوان
-            </label>
-            <input id="inputSubTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-
-          <!-- 3 -->
-          <div>
-            <label for="inputScreenTitle" class="block mb-1.5 text-xs font-bold text-slate-200">
-              3. عنوان شاشة العرض في المنتصف
-            </label>
-            <input id="inputScreenTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-
-          <!-- 4 -->
-          <div>
-            <label for="inputScreenSubtitle" class="block mb-1.5 text-xs font-bold text-slate-200">
-              4. النص الفرعي في وسط شاشة العرض
-            </label>
-            <input id="inputScreenSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-
-          <!-- 5 -->
-          <div>
-            <label for="inputButtonText" class="block mb-1.5 text-xs font-bold text-slate-200">
-              5. نص زر التشغيل الرئيسي
-            </label>
-            <input id="inputButtonText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-
-          <!-- 6 -->
-          <div>
-            <label for="inputHelperText" class="block mb-1.5 text-xs font-bold text-slate-200">
-              6. النص التوضيحي تحت الزر
-            </label>
-            <input id="inputHelperText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-          </div>
-        </div>
-
-        <!-- 7 -->
-        <div>
-          <label for="inputFooterText" class="block mb-1.5 text-xs font-bold text-slate-200">
-            7. نص التذييل في نهاية التصميم
-          </label>
-          <input id="inputFooterText" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#081321] border border-white/10 text-slate-100 text-xs sm:text-sm outline-none transition focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/20">
-        </div>
-      </div>
-
-      <!-- أزرار الحفظ والاستعادة -->
-      <div class="mt-6 flex flex-col sm:flex-row gap-3">
-        <button id="saveAllAdminBtn" type="button" class="btn-hover flex-1 min-h-[48px] px-6 py-3 rounded-xl bg-emeraldAccent text-emeraldAccent-ink font-extrabold text-xs sm:text-sm cursor-pointer shadow-lg shadow-emeraldAccent/15">
-          حفظ الرابط وجميع النصوص
-        </button>
-        <button id="restoreDefaultsBtn" type="button" class="btn-hover sm:w-auto min-h-[48px] px-5 py-3 rounded-xl bg-burgundy-800/90 hover:bg-burgundy-800 text-amber-100 border gold-border font-bold text-xs sm:text-sm cursor-pointer">
-          استعادة النصوص الافتراضية
-        </button>
-      </div>
-
-      <p id="adminStatus" role="status" aria-live="polite" class="min-h-[20px] mt-3.5 text-xs text-emeraldAccent font-semibold"></p>
-
-      <div class="mt-3 p-3.5 rounded-xl border border-goldAccent/25 bg-goldAccent/[0.05] text-amber-200/90 text-xs leading-relaxed">
-        ملاحظة للأدمن: يتم حفظ رابط البث وجميع التعديلات النصية في المتصفح وتنعكس فورًا على شاشة الزوار دون إظهار الرابط لهم.
-      </div>
-    </section>
-
-    <!-- 7. نص التذييل في نهاية التصميم -->
-    <footer id="displayFooterText" class="mt-5 text-center text-xs sm:text-sm text-slate-400 px-2 leading-relaxed">
-      مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.
-    </footer>
-  </main>
-
-  <script>
-    (() => {
-      const URL_STORAGE_KEY = 'live_stream_admin_url_v3';
-      const TEXTS_STORAGE_KEY = 'live_stream_admin_texts_v3';
-      const BUTTONS_STORAGE_KEY = 'live_stream_custom_buttons_v1';
-      const ADMIN_PASSWORD = '2121';
-
-      const DEFAULT_STREAM_URL = 'http://78.159.122.201/live/play/WkdWYVdWaExlV2hqYkZOVWREQTRjVVZoY1ZwNWVGWjJUa1phYTI5cVdrd3JWRGhaWkdWTFFtMWtORDA9/677026';
-
-      const DEFAULT_TEXTS = {
-        mainTitle: 'مشغل البث المباشر',
-        subTitle: 'اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر بجودة عالية',
-        screenTitle: 'البث المباشر جاهز للتشغيل',
-        screenSubtitle: 'اضغط على زر «تشغيل البث» بالأسفل لبدء المشاهدة المباشرة فورًا',
-        buttonText: 'تشغيل البث',
-        helperText: 'اضغط على الزر أعلاه لبدء تشغيل البث المباشر تلقائيًا.',
-        footerText: 'مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.'
-      };
-
-      // عناصر العرض في الواجهة
-      const displayMainTitle = document.getElementById('displayMainTitle');
-      const displaySubTitle = document.getElementById('displaySubTitle');
-      const displayScreenTitle = document.getElementById('displayScreenTitle');
-      const displayScreenSubtitle = document.getElementById('displayScreenSubtitle');
-      const playButton = document.getElementById('playButton');
-      const status = document.getElementById('status');
-      const displayFooterText = document.getElementById('displayFooterText');
-      const customButtons = document.getElementById('customButtons');
-      const adminStreamButtons = document.getElementById('adminStreamButtons');
-      const addStreamButton = document.getElementById('addStreamButton');
-
-      // عناصر لوحة الأدمن
-      const adminPanel = document.getElementById('adminPanel');
-      const toggleAdminBtn = document.getElementById('toggleAdminBtn');
-      const closeAdminBtn = document.getElementById('closeAdminBtn');
-      const adminStreamUrl = document.getElementById('adminStreamUrl');
-      const copyAdminUrlBtn = document.getElementById('copyAdminUrlBtn');
-      const saveAllAdminBtn = document.getElementById('saveAllAdminBtn');
-      const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
-      const adminStatus = document.getElementById('adminStatus');
-
-      const inputMainTitle = document.getElementById('inputMainTitle');
-      const inputSubTitle = document.getElementById('inputSubTitle');
-      const inputScreenTitle = document.getElementById('inputScreenTitle');
-      const inputScreenSubtitle = document.getElementById('inputScreenSubtitle');
-      const inputButtonText = document.getElementById('inputButtonText');
-      const inputHelperText = document.getElementById('inputHelperText');
-      const inputFooterText = document.getElementById('inputFooterText');
-
-      /**
-       * جلب رابط البث المحفوظ في التخزين المحلي
-       */
-      function loadSavedUrl() {
-        try {
-          const saved = localStorage.getItem(URL_STORAGE_KEY);
-          return saved && saved.trim() ? saved.trim() : DEFAULT_STREAM_URL;
-        } catch {
-          return DEFAULT_STREAM_URL;
-        }
-      }
-
-      /**
-       * جلب النصوص السبعة المحفوظة أو القيم الافتراضية
-       */
-      function loadSavedTexts() {
-        try {
-          const raw = localStorage.getItem(TEXTS_STORAGE_KEY);
-          if (!raw) return { ...DEFAULT_TEXTS };
-          const parsed = JSON.parse(raw);
-          return {
-            mainTitle: parsed.mainTitle?.trim() || DEFAULT_TEXTS.mainTitle,
-            subTitle: parsed.subTitle?.trim() || DEFAULT_TEXTS.subTitle,
-            screenTitle: parsed.screenTitle?.trim() || DEFAULT_TEXTS.screenTitle,
-            screenSubtitle: parsed.screenSubtitle?.trim() || DEFAULT_TEXTS.screenSubtitle,
-            buttonText: parsed.buttonText?.trim() || DEFAULT_TEXTS.buttonText,
-            helperText: parsed.helperText?.trim() || DEFAULT_TEXTS.helperText,
-            footerText: parsed.footerText?.trim() || DEFAULT_TEXTS.footerText
-          };
-        } catch {
-          return { ...DEFAULT_TEXTS };
-        }
-      }
-
-      /**
-       * تطبيق النصوص على الواجهة الرئيسية وتعبئة حقول لوحة الأدمن
-       */
-      function applyTextsToUI(texts) {
-        displayMainTitle.textContent = texts.mainTitle;
-        document.title = texts.mainTitle;
-        displaySubTitle.textContent = texts.subTitle;
-        displayScreenTitle.textContent = texts.screenTitle;
-        displayScreenSubtitle.textContent = texts.screenSubtitle;
-        playButton.textContent = texts.buttonText;
-        setStatus(texts.helperText, false);
-        displayFooterText.textContent = texts.footerText;
-
-        inputMainTitle.value = texts.mainTitle;
-        inputSubTitle.value = texts.subTitle;
-        inputScreenTitle.value = texts.screenTitle;
-        inputScreenSubtitle.value = texts.screenSubtitle;
-        inputButtonText.value = texts.buttonText;
-        inputHelperText.value = texts.helperText;
-        inputFooterText.value = texts.footerText;
-      }
-
-      /**
-       * تحديث نص الحالة أسفل زر التشغيل
-       */
-      function setStatus(message, isError = false) {
-        status.textContent = message;
-        if (isError) {
-          status.classList.remove('text-slate-300/90');
-          status.classList.add('text-rose-300');
-        } else {
-          status.classList.remove('text-rose-300');
-          status.classList.add('text-slate-300/90');
-        }
-      }
-
-      /**
-       * تحديث رسالة الحالة داخل لوحة الأدمن
-       */
-      function setAdminStatus(message, isError = false) {
-        adminStatus.textContent = message;
-        if (isError) {
-          adminStatus.classList.remove('text-emeraldAccent');
-          adminStatus.classList.add('text-rose-300');
-        } else {
-          adminStatus.classList.remove('text-rose-300');
-          adminStatus.classList.add('text-emeraldAccent');
-        }
-      }
-
-      /**
-       * التحقق من صلاحية رابط البث
-       */
-      function validateUrl(rawValue) {
-        const value = (rawValue || '').trim();
-        try {
-          const url = new URL(value);
-          if (!['http:', 'https:'].includes(url.protocol)) {
-            throw new Error('Invalid protocol');
-          }
-          return url.href;
-        } catch {
-          return null;
-        }
-      }
-
-      /**
-       * فتح رابط البث في تبويب جديد بالمتصفح
-       */
-      function launchSilentVlcStream() {
-        const currentStored = loadSavedUrl();
-        const url = validateUrl(currentStored);
-
-        if (!url) {
-          setStatus('تعذّر بدء البث حاليًا، يرجى المحاولة لاحقًا.', true);
-          return;
-        }
-
-        const streamTab = window.open(url, '_blank', 'noopener,noreferrer');
-        if (streamTab) {
-          setStatus('تم فتح البث في تبويب جديد.');
-        } else {
-          setStatus('تعذّر فتح تبويب جديد؛ يرجى السماح بالنوافذ المنبثقة والمحاولة مجددًا.', true);
-        }
-      }
-
-      // تحميل إعدادات أزرار القنوات الإضافية
-      function loadCustomButtons() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(BUTTONS_STORAGE_KEY) || 'null');
-          if (Array.isArray(saved)) return saved.slice(0, 30).map((item, i) => ({
-            label: String(item.label || `القناة ${i + 1}`).slice(0, 40),
-            url: String(item.url || '')
-          }));
-        } catch { /* استخدام الإعدادات الافتراضية */ }
-        return Array.from({ length: 5 }, (_, i) => ({ label: `القناة ${i + 1}`, url: i === 0 ? DEFAULT_STREAM_URL : '' }));
-      }
-
-      let streamButtons = loadCustomButtons();
-
-      function saveCustomButtons() {
-        try { localStorage.setItem(BUTTONS_STORAGE_KEY, JSON.stringify(streamButtons)); }
-        catch { setAdminStatus('تعذّر حفظ إعدادات الأزرار في المتصفح.', true); }
-        renderCustomButtons();
-        renderAdminStreamButtons();
-      }
-
-      function renderCustomButtons() {
-        customButtons.replaceChildren();
-        streamButtons.forEach((item, index) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'btn-hover min-h-[48px] px-3 py-3 rounded-xl bg-navy-800 border border-white/10 text-slate-100 font-bold text-sm';
-          button.textContent = item.label || `القناة ${index + 1}`;
-          button.addEventListener('click', () => {
-            const url = validateUrl(item.url);
-            if (!url) { setStatus('هذا الزر لا يحتوي على رابط صالح حتى الآن.', true); return; }
-            const tab = window.open(url, '_blank', 'noopener,noreferrer');
-            setStatus(tab ? 'تم فتح البث في تبويب جديد.' : 'تعذّر فتح تبويب جديد؛ اسمح بالنوافذ المنبثقة. ', !tab);
-          });
-          customButtons.appendChild(button);
-        });
-      }
-
-      function renderAdminStreamButtons() {
-        adminStreamButtons.replaceChildren();
-        streamButtons.forEach((item, index) => {
-          const row = document.createElement('div');
-          row.className = 'grid grid-cols-1 sm:grid-cols-[1fr_2fr_auto] gap-2';
-          const label = document.createElement('input');
-          label.type = 'text'; label.maxLength = 40; label.value = item.label;
-          label.placeholder = `اسم الزر ${index + 1}`;
-          label.className = 'min-w-0 px-3 py-2.5 rounded-lg bg-[#081321] border border-white/10 text-slate-100 text-sm';
-          label.setAttribute('aria-label', `اسم الزر ${index + 1}`);
-          label.addEventListener('input', () => { streamButtons[index].label = label.value; renderCustomButtons(); });
-          const url = document.createElement('input');
-          url.type = 'url'; url.inputMode = 'url'; url.dir = 'ltr'; url.value = item.url;
-          url.placeholder = 'https://example.com/stream.m3u8';
-          url.className = 'min-w-0 px-3 py-2.5 rounded-lg bg-[#081321] border border-white/10 text-slate-100 text-left text-xs font-mono';
-          url.setAttribute('aria-label', `رابط الزر ${index + 1}`);
-          url.addEventListener('input', () => { streamButtons[index].url = url.value.trim(); });
-          const remove = document.createElement('button');
-          remove.type = 'button'; remove.textContent = 'حذف';
-          remove.className = 'px-4 py-2 rounded-lg bg-burgundy-800 text-amber-100 text-xs font-bold';
-          remove.addEventListener('click', () => { streamButtons.splice(index, 1); saveCustomButtons(); });
-          row.append(label, url, remove);
-          adminStreamButtons.appendChild(row);
-        });
-      }
-
-      /**
-       * حفظ رابط البث وجميع النصوص السبعة في localStorage
-       */
-      function saveAllAdminSettings() {
-        const validUrl = validateUrl(adminStreamUrl.value);
-        if (!validUrl) {
-          setAdminStatus('الرجاء إدخال رابط HTTP أو HTTPS صالح قبل الحفظ.', true);
-          return;
-        }
-
-        const updatedTexts = {
-          mainTitle: inputMainTitle.value.trim() || DEFAULT_TEXTS.mainTitle,
-          subTitle: inputSubTitle.value.trim() || DEFAULT_TEXTS.subTitle,
-          screenTitle: inputScreenTitle.value.trim() || DEFAULT_TEXTS.screenTitle,
-          screenSubtitle: inputScreenSubtitle.value.trim() || DEFAULT_TEXTS.screenSubtitle,
-          buttonText: inputButtonText.value.trim() || DEFAULT_TEXTS.buttonText,
-          helperText: inputHelperText.value.trim() || DEFAULT_TEXTS.helperText,
-          footerText: inputFooterText.value.trim() || DEFAULT_TEXTS.footerText
+        const appState = {
+            platformName: 'بوابة الدعم المباشر Plus',
+            whatsappNumber: '966500000000',
+            downloadUrl: 'https://rustdesk.com',
+            activeTab: 1,
+            // إعدادات التبويب الأول (الرسم ومشاركة الشاشة)
+            drawTool: 'laser', // laser | pen | arrow | circle
+            drawColor: '#06b6d4',
+            isMicMuted: false,
+            isMicActive: false,
+            isScreenSharing: false,
+            localAudioStream: null,
+            localScreenStream: null,
+            sessionSeconds: 0,
+            // إعدادات WebRTC / PeerJS
+            peer: null,
+            myRoomId: '',
+            remotePeerId: '',
+            dataConn: null,
+            audioCall: null,
+            screenCall: null,
+            audioContext: null,
+            analyser: null,
+            // إعدادات التبويب الثاني (التحكم الكامل)
+            selectedApp: 'rustdesk', // rustdesk | anydesk
+            selectedDevice: 'android' // android | windows | mac | iphone
         };
 
-        try {
-          localStorage.setItem(URL_STORAGE_KEY, validUrl);
-          localStorage.setItem(TEXTS_STORAGE_KEY, JSON.stringify(updatedTexts));
-          localStorage.setItem(BUTTONS_STORAGE_KEY, JSON.stringify(streamButtons));
-          adminStreamUrl.value = validUrl;
-          applyTextsToUI(updatedTexts);
-          setAdminStatus('تم حفظ رابط البث وجميع النصوص وتحديث الواجهة بنجاح.');
-        } catch {
-          setAdminStatus('تعذّر الحفظ في التخزين المحلي للمتصفح.', true);
-        }
-      }
+        function loadSavedAdminSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.platformName) appState.platformName = parsed.platformName;
+                if (parsed.whatsappNumber) appState.whatsappNumber = parsed.whatsappNumber;
+                if (parsed.downloadUrl) appState.downloadUrl = parsed.downloadUrl;
 
-      /**
-       * استعادة النصوص الافتراضية السبعة وحفظها
-       */
-      function restoreDefaultTexts() {
-        const defaultsCopy = { ...DEFAULT_TEXTS };
-        try {
-          localStorage.setItem(TEXTS_STORAGE_KEY, JSON.stringify(defaultsCopy));
-        } catch {
-          // تجاهل أخطاء التخزين إن وجدت
-        }
-        applyTextsToUI(defaultsCopy);
-        setAdminStatus('تمت استعادة جميع النصوص الافتراضية بنجاح.');
-      }
-
-      /**
-       * نسخ رابط البث من لوحة الأدمن
-       */
-      function copyAdminUrl() {
-        const validUrl = validateUrl(adminStreamUrl.value);
-        if (!validUrl) {
-          setAdminStatus('تحقق من صحة الرابط قبل النسخ.', true);
-          return;
+                document.getElementById('display-platform-name').textContent = appState.platformName;
+                document.getElementById('admin-platform-name').value = appState.platformName;
+                document.getElementById('admin-whatsapp-number').value = appState.whatsappNumber;
+                document.getElementById('admin-download-url').value = appState.downloadUrl;
+            } catch (e) {
+                // تجاهل أخطاء التخزين المحلي في التصفح الخاص
+            }
         }
 
-        adminStreamUrl.focus();
-        adminStreamUrl.select();
-        adminStreamUrl.setSelectionRange(0, adminStreamUrl.value.length);
+        /* =====================================================================
+           2. نظام الإشعارات الأنيق (Toast Notification System) - بديل alert()
+           ===================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-950/90 border-emerald-400/50 text-emerald-200',
+                warning: 'bg-amber-950/90 border-amber-400/50 text-amber-200',
+                error: 'bg-rose-950/90 border-rose-400/50 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-100'
+            };
 
-        try {
-          if (document.execCommand('copy')) {
-            setAdminStatus('تم نسخ رابط البث إلى الحافظة.');
-            return;
-          }
-        } catch {
-          // الانتقال للطريقة البديلة
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                error: 'fa-circle-xmark text-rose-400',
+                info: 'fa-circle-info text-cyan-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 translate-y-[-10px] opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span class="leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
         }
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(validUrl)
-            .then(() => setAdminStatus('تم نسخ رابط البث إلى الحافظة.'))
-            .catch(() => setAdminStatus('تم تحديد الرابط؛ انسخه يدويًا.', true));
-        } else {
-          setAdminStatus('تم تحديد الرابط؛ انسخه يدويًا.', true);
+        /* =====================================================================
+           3. التبديل بين التبويبين الرئيسيين (Tab Switcher)
+           ===================================================================== */
+        function switchTab(tabIndex) {
+            appState.activeTab = tabIndex;
+            const tab1Content = document.getElementById('tab-content-1');
+            const tab2Content = document.getElementById('tab-content-2');
+            const btn1 = document.getElementById('tab-btn-1');
+            const btn2 = document.getElementById('tab-btn-2');
+
+            if (tabIndex === 1) {
+                tab1Content.classList.remove('hidden');
+                tab2Content.classList.add('hidden');
+
+                btn1.className = 'tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 bg-gradient-to-l from-cyan-500/20 to-blue-600/20 border border-cyan-400/50 glow-cyan';
+                btn2.className = 'tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 hover:bg-white/5 border border-transparent';
+                resizeCanvas(); // إعادة ضبط أبعاد الكانفاس عند الظهور
+            } else {
+                tab1Content.classList.add('hidden');
+                tab2Content.classList.remove('hidden');
+
+                btn2.className = 'tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 bg-gradient-to-l from-amber-500/20 to-orange-600/20 border border-amber-400/50 glow-gold';
+                btn1.className = 'tab-btn relative rounded-2xl p-3.5 text-right transition-all duration-300 hover:bg-white/5 border border-transparent';
+            }
         }
-      }
 
-      // تهيئة البيانات المحفوظة عند تحميل الصفحة
-      adminStreamUrl.value = loadSavedUrl();
-      applyTextsToUI(loadSavedTexts());
-      renderCustomButtons();
+        /* =====================================================================
+           4. منطق التبويب الأول: مشاركة الشاشة + الرسم والليزر التفاعلي
+           ===================================================================== */
+        const canvas = document.getElementById('annotation-canvas');
+        const ctx = canvas.getContext('2d');
+        const stage = document.getElementById('screen-stage');
 
-      // ربط الأحداث
-      toggleAdminBtn.addEventListener('click', () => {
-        const isHidden = adminPanel.hasAttribute('hidden');
-        if (isHidden) {
-          const enteredPassword = window.prompt('أدخل كلمة مرور لوحة التحكم:');
-          if (enteredPassword !== ADMIN_PASSWORD) {
-            if (enteredPassword !== null) window.alert('كلمة المرور غير صحيحة.');
-            return;
-          }
-          adminPanel.removeAttribute('hidden');
-          renderAdminStreamButtons();
-          adminStreamUrl.value = loadSavedUrl();
-          applyTextsToUI(loadSavedTexts());
-          setAdminStatus('');
-        } else {
-          adminPanel.setAttribute('hidden', '');
+        let isDrawing = false;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastY = 0;
+
+        // مصفوفات لتخزين الرسومات الثابتة ونقاط الليزر المتلاشية
+        let permanentShapes = [];
+        let laserTrail = [];
+        let currentShapePreview = null;
+
+        function resizeCanvas() {
+            if (!stage || !canvas) return;
+            const rect = stage.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
         }
-      });
 
-      closeAdminBtn.addEventListener('click', () => {
-        adminPanel.setAttribute('hidden', '');
-      });
+        window.addEventListener('resize', resizeCanvas);
 
-      playButton.addEventListener('click', launchSilentVlcStream);
-      addStreamButton.addEventListener('click', () => {
-        if (streamButtons.length >= 30) { setAdminStatus('الحد الأقصى 30 زرًا.', true); return; }
-        streamButtons.push({ label: `القناة ${streamButtons.length + 1}`, url: '' });
-        saveCustomButtons();
-      });
-      saveAllAdminBtn.addEventListener('click', saveAllAdminSettings);
-      restoreDefaultsBtn.addEventListener('click', restoreDefaultTexts);
-      copyAdminUrlBtn.addEventListener('click', copyAdminUrl);
-    })();
-  </script>
+        function setDrawTool(tool) {
+            appState.drawTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('bg-cyan-500/20', 'border-cyan-400', 'text-white');
+                btn.classList.add('bg-slate-800/60', 'border-white/10', 'text-slate-200');
+            });
+            const activeBtn = document.getElementById(`tool-${tool}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800/60', 'border-white/10', 'text-slate-200');
+                activeBtn.classList.add('bg-cyan-500/20', 'border-cyan-400', 'text-white');
+            }
+        }
+
+        function setDrawColor(color, btnElement) {
+            appState.drawColor = color;
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-white', 'scale-110');
+                b.classList.add('opacity-75');
+            });
+            if (btnElement) {
+                btnElement.classList.add('ring-2', 'ring-white', 'scale-110');
+                btnElement.classList.remove('opacity-75');
+        function clearCanvas(broadcast = true) {
+            permanentShapes = [];
+            laserTrail = [];
+            currentShapePreview = null;
+            if (broadcast) {
+                sendSyncData({ action: 'clear' });
+                showToast('تم مسح جميع الرسومات من الشاشة', 'info');
+            }
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(e) {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            startX = pos.x;
+            startY = pos.y;
+            lastX = pos.x;
+            lastY = pos.y;
+
+            if (appState.drawTool === 'pen') {
+                permanentShapes.push({
+                    type: 'pen',
+                    color: appState.drawColor,
+                    points: [{ x: pos.x, y: pos.y }]
+                });
+                sendSyncData({
+                    action: 'pen-start',
+                    color: appState.drawColor,
+                    nx: pos.x / canvas.width,
+                    ny: pos.y / canvas.height
+                });
+            } else if (appState.drawTool === 'laser') {
+                laserTrail.push({ x: pos.x, y: pos.y, time: Date.now(), color: appState.drawColor });
+                sendSyncData({
+                    action: 'laser',
+                    color: appState.drawColor,
+                    nx: pos.x / canvas.width,
+                    ny: pos.y / canvas.height
+                });
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPointerPos(e);
+
+            if (appState.drawTool === 'laser') {
+                laserTrail.push({ x: pos.x, y: pos.y, time: Date.now(), color: appState.drawColor });
+                sendSyncData({
+                    action: 'laser',
+                    color: appState.drawColor,
+                    nx: pos.x / canvas.width,
+                    ny: pos.y / canvas.height
+                });
+            } else if (appState.drawTool === 'pen') {
+                const currentStroke = permanentShapes[permanentShapes.length - 1];
+                if (currentStroke && currentStroke.type === 'pen') {
+                    currentStroke.points.push({ x: pos.x, y: pos.y });
+                    sendSyncData({
+                        action: 'pen-move',
+                        nx: pos.x / canvas.width,
+                        ny: pos.y / canvas.height
+                    });
+                }
+            } else if (appState.drawTool === 'arrow' || appState.drawTool === 'circle') {
+                currentShapePreview = {
+                    type: appState.drawTool,
+                    color: appState.drawColor,
+                    x1: startX,
+                    y1: startY,
+                    x2: pos.x,
+                    y2: pos.y
+                };
+            }
+
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function handlePointerUp() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (currentShapePreview) {
+                permanentShapes.push(currentShapePreview);
+                sendSyncData({
+                    action: 'shape',
+                    shapeType: currentShapePreview.type,
+                    color: currentShapePreview.color,
+                    nx1: currentShapePreview.x1 / canvas.width,
+                    ny1: currentShapePreview.y1 / canvas.height,
+                    nx2: currentShapePreview.x2 / canvas.width,
+                    ny2: currentShapePreview.y2 / canvas.height
+                });
+                currentShapePreview = null;
+            }
+        }
+
+        // ربط أحداث الماوس واللمس بالكانفاس
+        canvas.addEventListener('mousedown', handlePointerDown);
+        canvas.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // دوال رسم الأشكال الهندسية
+        function drawArrowShape(x1, y1, x2, y2, color) {
+            const headlen = 16;
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const angle = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCircleShape(x1, y1, x2, y2, color) {
+            const radius = Math.hypot(x2 - x1, y2 - y1);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(x1, y1, radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function renderShape(shape) {
+            if (shape.type === 'pen' && shape.points.length > 1) {
+                ctx.save();
+                ctx.strokeStyle = shape.color;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(shape.points[0].x, shape.points[0].y);
+                for (let i = 1; i < shape.points.length; i++) {
+                    ctx.lineTo(shape.points[i].x, shape.points[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            } else if (shape.type === 'arrow') {
+                drawArrowShape(shape.x1, shape.y1, shape.x2, shape.y2, shape.color);
+            } else if (shape.type === 'circle') {
+                drawCircleShape(shape.x1, shape.y1, shape.x2, shape.y2, shape.color);
+            }
+        }
+
+        // حلقة الرسم المستمرة لدعم تلاشي الليزر بسلاسة
+        function renderLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. رسم الأشكال الثابتة
+            permanentShapes.forEach(renderShape);
+
+            // 2. رسم المعاينة الحالية للسهم أو الدائرة
+            if (currentShapePreview) {
+                renderShape(currentShapePreview);
+            }
+
+            // 3. رسم مسار الليزر المتلاشي (يختفي خلال 1.4 ثانية)
+            const now = Date.now();
+            const laserDuration = 1400;
+            laserTrail = laserTrail.filter(pt => (now - pt.time) < laserDuration);
+
+            if (laserTrail.length > 1) {
+                for (let i = 1; i < laserTrail.length; i++) {
+                    const prev = laserTrail[i - 1];
+                    const curr = laserTrail[i];
+                    const age = now - curr.time;
+                    const alpha = Math.max(0, 1 - (age / laserDuration));
+
+                    // تجنب الوصل بين ضربتين منفصلتين زمنياً
+                    if (curr.time - prev.time < 120) {
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        ctx.strokeStyle = curr.color;
+                        ctx.lineWidth = 6 * alpha + 2;
+                        ctx.lineCap = 'round';
+                        ctx.shadowColor = curr.color;
+                        ctx.shadowBlur = 18;
+                        ctx.beginPath();
+                        ctx.moveTo(prev.x, prev.y);
+                        ctx.lineTo(curr.x, curr.y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        /* =====================================================================
+           4.5 محرك الاتصال المباشر WebRTC عبر PeerJS (صوت + شاشة + مزامنة رسم)
+           ===================================================================== */
+        function generateRoomId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'PLUS-';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function updateWebRTCBadge(status, text) {
+            const badge = document.getElementById('webrtc-connection-badge');
+            if (!badge) return;
+            if (status === 'ready') {
+                badge.className = 'px-3 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-500/30 flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> ${text}`;
+            } else if (status === 'connected') {
+                badge.className = 'px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/40 flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> ${text}`;
+            } else if (status === 'error') {
+                badge.className = 'px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold border border-rose-500/40 flex items-center gap-1.5';
+                badge.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${text}`;
+            } else {
+                badge.className = 'px-3 py-1 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30 flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> ${text}`;
+            }
+        }
+
+        function initPeerJS() {
+            if (typeof Peer === 'undefined') {
+                updateWebRTCBadge('error', 'تعذر تحميل مكتبة الاتصال (تحقق من الإنترنت)');
+                return;
+            }
+
+            const generatedId = generateRoomId();
+            appState.myRoomId = generatedId;
+            document.getElementById('room-code-display').textContent = generatedId;
+
+            try {
+                const peer = new Peer(generatedId, {
+                    debug: 1,
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' }
+                        ]
+                    }
+                });
+
+                appState.peer = peer;
+
+                peer.on('open', (id) => {
+                    appState.myRoomId = id;
+                    document.getElementById('room-code-display').textContent = id;
+                    updateWebRTCBadge('ready', 'جاهز للاستقبال والاتصال');
+
+                    // فحص الرابط إذا كان يحتوي على ?room=XXXX للانضمام التلقائي
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const targetRoom = urlParams.get('room');
+                    if (targetRoom && targetRoom.trim() && targetRoom.trim() !== id) {
+                        document.getElementById('remote-peer-id-input').value = targetRoom.trim();
+                        showToast(`تم اكتشاف رابط دعوة للغرفة (${targetRoom.trim()})، جاري الاتصال...`, 'info');
+                        setTimeout(() => connectToRemotePeer(), 800);
+                    }
+                });
+
+                // استقبال قناة البيانات (مزامنة الرسم والليزر)
+                peer.on('connection', (conn) => {
+                    setupDataConnection(conn);
+                    showToast(`انضم الطرف الآخر (${conn.peer}) إلى الغرفة!`, 'success');
+                });
+
+                // استقبال مكالمة صوتية أو بث شاشة وارد من الطرف الآخر
+                peer.on('call', async (call) => {
+                    const callType = call.metadata && call.metadata.type ? call.metadata.type : 'audio';
+
+                    if (callType === 'screen') {
+                        // استقبال بث شاشة الطرف الآخر وعرضه مباشرة
+                        call.answer();
+                        appState.screenCall = call;
+                        call.on('stream', (remoteScreenStream) => {
+                            displayIncomingStream(remoteScreenStream, 'بث شاشة الطرف المتصل مباشر الآن');
+                            showToast('بدأ الطرف الآخر مشاركة شاشته معك!', 'success');
+                        });
+                        call.on('close', () => {
+                            activateDemoMode();
+                            showToast('أوقف الطرف الآخر مشاركة الشاشة.', 'info');
+                        });
+                    } else {
+                        // استقبال مكالمة صوتية والرد بصوتنا إن كان المايك مفعلاً
+                        try {
+                            const audioStream = await ensureLocalMicrophone();
+                            call.answer(audioStream || undefined);
+                        } catch (e) {
+                            call.answer();
+                        }
+                        appState.audioCall = call;
+                        call.on('stream', (remoteAudioStream) => {
+                            playRemoteAudio(remoteAudioStream);
+                            updateWebRTCBadge('connected', `متصل صوتياً مع (${call.peer}) 🟢`);
+                            showToast('تم ربط الصوت المباشر بينكما بنجاح!', 'success');
+                        });
+                    }
+                });
+
+                peer.on('error', (err) => {
+                    if (err.type === 'peer-unavailable') {
+                        updateWebRTCBadge('ready', 'الغرفة غير متاحة حالياً');
+                        showToast('لم يتم العثور على غرفة بهذا الرمز، تأكد من الرمز أو من اتصال الطرف الآخر.', 'error');
+                    } else {
+                        updateWebRTCBadge('error', 'خطأ في الاتصال (اضغط لإعادة المحاولة)');
+                        showToast('حدث انقطاع مؤقت في شبكة WebRTC، يمكنك المحاولة مرة أخرى.', 'warning');
+                    }
+                });
+            } catch (e) {
+                updateWebRTCBadge('error', 'فشل تهيئة WebRTC');
+            }
+        }
+
+        function setupDataConnection(conn) {
+            appState.dataConn = conn;
+            appState.remotePeerId = conn.peer;
+            document.getElementById('remote-peer-id-input').value = conn.peer;
+
+            conn.on('open', () => {
+                updateWebRTCBadge('connected', `متصل بالطرف الآخر (${conn.peer}) 🟢`);
+            });
+
+            conn.on('data', (payload) => {
+                handleIncomingSyncData(payload);
+            });
+
+            conn.on('close', () => {
+                updateWebRTCBadge('ready', 'انقطع اتصال الطرف الآخر');
+                showToast('غادر الطرف الآخر الغرفة.', 'warning');
+            });
+        }
+
+        function sendSyncData(payload) {
+            if (appState.dataConn && appState.dataConn.open) {
+                try {
+                    appState.dataConn.send(payload);
+                } catch (e) {
+                    // تجاهل أخطاء الإرسال العابرة
+                }
+            }
+        }
+
+        function handleIncomingSyncData(data) {
+            if (!data || !data.action) return;
+
+            if (data.action === 'clear') {
+                clearCanvas(false);
+            } else if (data.action === 'laser') {
+                laserTrail.push({
+                    x: data.nx * canvas.width,
+                    y: data.ny * canvas.height,
+                    time: Date.now(),
+                    color: data.color || '#06b6d4'
+                });
+            } else if (data.action === 'pen-start') {
+                permanentShapes.push({
+                    type: 'pen',
+                    color: data.color || '#06b6d4',
+                    points: [{ x: data.nx * canvas.width, y: data.ny * canvas.height }]
+                });
+            } else if (data.action === 'pen-move') {
+                const lastStroke = permanentShapes[permanentShapes.length - 1];
+                if (lastStroke && lastStroke.type === 'pen') {
+                    lastStroke.points.push({ x: data.nx * canvas.width, y: data.ny * canvas.height });
+                }
+            } else if (data.action === 'shape') {
+                permanentShapes.push({
+                    type: data.shapeType,
+                    color: data.color || '#06b6d4',
+                    x1: data.nx1 * canvas.width,
+                    y1: data.ny1 * canvas.height,
+                    x2: data.nx2 * canvas.width,
+                    y2: data.ny2 * canvas.height
+                });
+            }
+        }
+
+        // الانضمام لغرفة صديق عبر إدخال الرمز
+        async function connectToRemotePeer() {
+            const targetId = document.getElementById('remote-peer-id-input').value.trim();
+            if (!targetId) {
+                showToast('أدخل رمز غرفة صديقك أولاً للاتصال به.', 'warning');
+                return;
+            }
+            if (!appState.peer || appState.peer.disconnected) {
+                showToast('شبكة الاتصال غير جاهزة بعد، انتظر لحظة وحاول مجدداً.', 'warning');
+                return;
+            }
+            if (targetId === appState.myRoomId) {
+                showToast('هذا هو رمز غرفتك الحالية! أرسله لصديقك أو افتحه في نافذة أخرى.', 'info');
+                return;
+            }
+
+            updateWebRTCBadge('connecting', `جاري الاتصال بـ (${targetId})...`);
+            appState.remotePeerId = targetId;
+
+            // 1. فتح قناة البيانات لمزامنة الرسم
+            const conn = appState.peer.connect(targetId, { reliable: true });
+            setupDataConnection(conn);
+
+            // 2. بدء الاتصال الصوتي المباشر تلقائياً
+            await startLiveVoiceCall(targetId);
+        }
+
+        // طلب إذن المايكروفون وتشغيل محلل تردد الصوت الحي
+        async function ensureLocalMicrophone() {
+            if (appState.localAudioStream) return appState.localAudioStream;
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('متصفحك لا يدعم الوصول للمايكروفون أو الصفحة ليست على HTTPS.', 'error');
+                return null;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                appState.localAudioStream = stream;
+                appState.isMicActive = true;
+                appState.isMicMuted = false;
+
+                document.getElementById('mic-status-label').textContent = 'المايك متصل (حي)';
+                document.getElementById('mic-status-label').className = 'text-[11px] font-bold text-emerald-300';
+                document.getElementById('start-audio-label').textContent = 'الصوت المباشر نشط';
+
+                startAudioLevelVisualizer(stream);
+                return stream;
+            } catch (err) {
+                showToast('تم رفض إذن المايكروفون. اسمح للمتصفح باستخدام المايك لإجراء المكالمة.', 'error');
+                return null;
+            }
+        }
+
+        // مؤشر تردد صوتي حي يثبت وصول الصوت من المايكروفون
+        function startAudioLevelVisualizer(stream) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+
+                const audioCtx = new AudioCtx();
+                const source = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 32;
+                source.connect(analyser);
+
+                appState.audioContext = audioCtx;
+                appState.analyser = analyser;
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                const bars = [
+                    document.getElementById('vbar-1'),
+                    document.getElementById('vbar-2'),
+                    document.getElementById('vbar-3'),
+                    document.getElementById('vbar-4')
+                ];
+
+                function animateBars() {
+                    if (!appState.localAudioStream) return;
+                    analyser.getByteFrequencyData(dataArray);
+                    const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+                    const level = appState.isMicMuted ? 0 : Math.min(1, avg / 90);
+
+                    bars.forEach((bar, idx) => {
+                        if (!bar) return;
+                        const factor = [0.7, 1.0, 0.85, 0.6][idx];
+                        const heightPx = Math.max(4, Math.round(14 * level * factor));
+                        bar.style.height = `${heightPx}px`;
+                    });
+                    requestAnimationFrame(animateBars);
+                }
+                animateBars();
+            } catch (e) {
+                // تجاهل في حال تقييد AudioContext
+            }
+        }
+
+        function playRemoteAudio(stream) {
+            const audioEl = document.getElementById('remote-audio-player');
+            if (!audioEl) return;
+            audioEl.srcObject = stream;
+            audioEl.play().catch(() => {
+                showToast('اضغط في أي مكان بالشاشة لتفعيل سماع صوت الطرف الآخر.', 'info');
+            });
+        }
+
+        async function startLiveVoiceCall(overrideTargetId = null) {
+            const stream = await ensureLocalMicrophone();
+            if (!stream) return;
+
+            const targetId = overrideTargetId || document.getElementById('remote-peer-id-input').value.trim() || appState.remotePeerId;
+            if (!targetId) {
+                showToast('المايكروفون جاهز! أدخل رمز غرفة صديقك أو أرسل له رابط دعوتك للاتصال.', 'success');
+                return;
+            }
+
+            if (appState.peer) {
+                const call = appState.peer.call(targetId, stream, { metadata: { type: 'audio' } });
+                if (call) {
+                    appState.audioCall = call;
+                    call.on('stream', (remoteStream) => {
+                        playRemoteAudio(remoteStream);
+                        updateWebRTCBadge('connected', `مكالمة صوتية نشطة مع (${targetId}) 🟢`);
+                        showToast('تم الاتصال الصوتي المباشر بنجاح!', 'success');
+                    });
+                }
+            }
+        }
+
+        function displayIncomingStream(stream, statusText) {
+            const videoEl = document.getElementById('real-screen-video');
+            const mockBg = document.getElementById('mock-screen-bg');
+            const badge = document.getElementById('stream-status-badge');
+            const demoBtn = document.getElementById('btn-demo-mode');
+
+            videoEl.srcObject = stream;
+            videoEl.classList.remove('hidden');
+            mockBg.classList.add('hidden');
+            if (demoBtn) demoBtn.classList.remove('hidden');
+
+            badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/40';
+            badge.innerHTML = `<i class="fa-solid fa-tower-broadcast ml-1 animate-pulse"></i> ${statusText}`;
+        }
+
+        function activateDemoMode() {
+            const videoEl = document.getElementById('real-screen-video');
+            const mockBg = document.getElementById('mock-screen-bg');
+            const badge = document.getElementById('stream-status-badge');
+            const demoBtn = document.getElementById('btn-demo-mode');
+
+            videoEl.srcObject = null;
+            videoEl.classList.add('hidden');
+            mockBg.classList.remove('hidden');
+            if (demoBtn) demoBtn.classList.add('hidden');
+
+            badge.className = 'px-3 py-1.5 rounded-xl bg-slate-900/80 text-slate-300 text-xs font-bold border border-white/10';
+            badge.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-amber-400 ml-1"></i> الوضع التجريبي (Demo Mode)';
+        }
+
+        // مشاركة الشاشة الحقيقية عبر المتصفح وبثها للطرف المتصل عبر WebRTC
+        async function startRealScreenShare() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                    showToast('متصفحك الحالي أو الجوال لا يدعم بث الشاشة مباشرة، استخدم الوضع التجريبي أو التبويب الثاني.', 'warning');
+                    return;
+                }
+
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { cursor: 'always' },
+                    audio: false
+                });
+
+                appState.localScreenStream = stream;
+                appState.isScreenSharing = true;
+
+                displayIncomingStream(stream, 'أنت تبث شاشتك الآن');
+
+                document.getElementById('btn-start-share').classList.add('hidden');
+                document.getElementById('btn-stop-share').classList.remove('hidden');
+
+                // إرسال بث الشاشة عبر WebRTC إذا كان هناك طرف متصل
+                const targetId = document.getElementById('remote-peer-id-input').value.trim() || appState.remotePeerId;
+                if (appState.peer && targetId) {
+                    const screenCall = appState.peer.call(targetId, stream, { metadata: { type: 'screen' } });
+                    appState.screenCall = screenCall;
+                    showToast('تم بدء مشاركة شاشتك وبثها للطرف المتصل مباشرة!', 'success');
+                } else {
+                    showToast('تم بدء مشاركة شاشتك! أرسل رابط الغرفة لصديقك ليشاهدها مباشرة.', 'success');
+                }
+
+                // الاستماع لإيقاف المشاركة من شريط المتصفح العلوي
+                stream.getVideoTracks()[0].onended = () => {
+                    stopRealScreenShare();
+                };
+            } catch (err) {
+                showToast('تم إلغاء مشاركة الشاشة أو لم يتم منح الإذن من المتصفح.', 'warning');
+            }
+        }
+
+        function stopRealScreenShare() {
+            if (appState.localScreenStream) {
+                appState.localScreenStream.getTracks().forEach(track => track.stop());
+                appState.localScreenStream = null;
+            }
+            if (appState.screenCall) {
+                appState.screenCall.close();
+                appState.screenCall = null;
+            }
+            appState.isScreenSharing = false;
+
+            document.getElementById('btn-start-share').classList.remove('hidden');
+            document.getElementById('btn-stop-share').classList.add('hidden');
+            activateDemoMode();
+
+            showToast('تم إيقاف بث الشاشة والعودة للوضع التجريبي.', 'info');
+        }
+
+        // التحكم بالمايكروفون ورابط الدعوة المباشر
+        async function toggleMicrophone() {
+            if (!appState.localAudioStream) {
+                await ensureLocalMicrophone();
+                return;
+            }
+
+            appState.isMicMuted = !appState.isMicMuted;
+            appState.localAudioStream.getAudioTracks().forEach(track => {
+                track.enabled = !appState.isMicMuted;
+            });
+
+            const btn = document.getElementById('btn-toggle-mic');
+            const icon = document.getElementById('mic-icon');
+            const text = document.getElementById('mic-btn-text');
+            const statusLabel = document.getElementById('mic-status-label');
+            const indicator = document.getElementById('voice-indicator');
+
+            if (appState.isMicMuted) {
+                btn.className = 'px-4 py-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95';
+                icon.className = 'fa-solid fa-microphone-slash';
+                text.textContent = 'تشغيل الصوت';
+                statusLabel.textContent = 'المايكروفون مكتوم';
+                statusLabel.className = 'text-[11px] font-bold text-rose-300';
+                indicator.classList.add('opacity-30');
+                showToast('تم كتم المايكروفون', 'warning');
+            } else {
+                btn.className = 'px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95';
+                icon.className = 'fa-solid fa-microphone';
+                text.textContent = 'كتم الصوت';
+                statusLabel.textContent = 'المايك متصل (حي)';
+                statusLabel.className = 'text-[11px] font-bold text-emerald-300';
+                indicator.classList.remove('opacity-30');
+                showToast('تم تشغيل المايكروفون', 'success');
+            }
+        }
+
+        function copyToClipboardFallback(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                return true;
+            } catch (e) {
+                return false;
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        function copyRoomInviteLink() {
+            const roomCode = appState.myRoomId || document.getElementById('room-code-display').textContent.trim();
+            const baseUrl = window.location.href.split('?')[0];
+            const directLink = `${baseUrl}?room=${encodeURIComponent(roomCode)}`;
+            const inviteText = `حياك الله، ادخل معي غرفة الاتصال الصوتي ومشاركة الشاشة عبر (${appState.platformName}):\n🔗 الرابط المباشر: ${directLink}\n🔑 رمز الغرفة: ${roomCode}`;
+            if (copyToClipboardFallback(inviteText)) {
+                showToast('تم نسخ رابط الدعوة المباشر مع رمز الغرفة! أرسله لصاحبك الآن.', 'success');
+            }
+        }
+
+        function endLiveSession() {
+            stopRealScreenShare();
+            if (appState.audioCall) {
+                appState.audioCall.close();
+                appState.audioCall = null;
+            }
+            if (appState.dataConn) {
+                appState.dataConn.close();
+                appState.dataConn = null;
+            }
+            if (appState.localAudioStream) {
+                appState.localAudioStream.getTracks().forEach(t => t.stop());
+                appState.localAudioStream = null;
+            }
+            appState.isMicActive = false;
+            clearCanvas(false);
+            appState.sessionSeconds = 0;
+            updateWebRTCBadge('ready', 'تم إنهاء الجلسة • جاهز لاتصال جديد');
+            showToast('تم إنهاء المكالمة والجلسة بنجاح.', 'info');
+        }
+
+        // عداد مدة الجلسة
+        setInterval(() => {
+            appState.sessionSeconds++;
+            const mins = String(Math.floor(appState.sessionSeconds / 60)).padStart(2, '0');
+            const secs = String(appState.sessionSeconds % 60).padStart(2, '0');
+            const timerEl = document.getElementById('session-timer');
+            if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        /* =====================================================================
+           5. منطق التبويب الثاني: مركز التحكم الكامل (RustDesk / AnyDesk)
+           ===================================================================== */
+        const deviceGuides = {
+            android: {
+                label: 'أندرويد',
+                steps: [
+                    { title: 'تثبيت التطبيق', desc: 'يقوم صاحبك بتحميل تطبيق {APP} من متجر Google Play.' },
+                    { title: 'تفعيل إذن التحكم (Accessibility)', desc: 'يفتح التطبيق ويفعّل خيار "التحكم في المدخلات" من إعدادات إمكانية الوصول في جواله.' },
+                    { title: 'إرسال الرمز والموافقة', desc: 'يرسل لك رقم الـ ID المكون من 9 أرقام، وعند اتصالك يضغط على "قبول / Accept".' }
+                ]
+            },
+            windows: {
+                label: 'ويندوز',
+                steps: [
+                    { title: 'تشغيل البرنامج بدون تثبيت معقد', desc: 'يحمّل صاحبك نسخة {APP} للويندوز ويفتحها مباشرة.' },
+                    { title: 'مشاركة رقم الجلسة (ID)', desc: 'ينسخ الرقم الظاهر تحت خانة "Your ID" ويرسله لك.' },
+                    { title: 'تأكيد صلاحيات الماوس', desc: 'تظهر له نافذة صغيرة عند اتصالك، يضغط "Accept" ليسمح لك بالتحكم الكامل.' }
+                ]
+            },
+            mac: {
+                label: 'ماك Mac',
+                steps: [
+                    { title: 'فتح التطبيق', desc: 'يفتح صاحبك تطبيق {APP} على جهاز الماك.' },
+                    { title: 'السماح بتسجيل الشاشة والتحكم', desc: 'من إعدادات الخصوصية والأمان في الماك، يفعّل الإذن للتطبيق.' },
+                    { title: 'قبول الاتصال', desc: 'يزوّدك برقم الـ ID ويضغط موافقة فور ظهور طلبك.' }
+                ]
+            },
+            iphone: {
+                label: 'آيفون iOS',
+                steps: [
+                    { title: 'تنزيل التطبيق من App Store', desc: 'يحمل صاحبك تطبيق {APP} على الآيفون.' },
+                    { title: 'بدء بث الشاشة (Screen Broadcast)', desc: 'يضغط داخل التطبيق على "بدء البث" ليتمكن من مشاركة شاشته معك.' },
+                    { title: 'المتابعة والتوجيه الصوتي', desc: 'ستشاهد شاشته بوضوح وتوجّهه خطوة بخطوة (نظام iOS يقتصر على المشاهدة فقط).' }
+                ]
+            }
+        };
+
+        function selectRemoteApp(app) {
+            appState.selectedApp = app;
+            const rustBtn = document.getElementById('app-btn-rustdesk');
+            const anyBtn = document.getElementById('app-btn-anydesk');
+            const launchLabel = document.getElementById('launch-btn-label');
+
+            if (app === 'rustdesk') {
+                rustBtn.className = 'p-3.5 rounded-2xl bg-amber-500/20 border-2 border-amber-400 text-right transition flex items-center justify-between';
+                rustBtn.querySelector('.fa-regular, .fa-solid.fa-circle-check').className = 'fa-solid fa-circle-check text-amber-400 text-lg';
+
+                anyBtn.className = 'p-3.5 rounded-2xl bg-slate-800/60 border-2 border-white/10 hover:border-white/25 text-right transition flex items-center justify-between';
+                anyBtn.querySelector('.fa-regular, .fa-solid.fa-circle-check').className = 'fa-regular fa-circle text-slate-500 text-lg';
+
+                launchLabel.textContent = 'فتح RustDesk والاتصال الآن';
+            } else {
+                anyBtn.className = 'p-3.5 rounded-2xl bg-rose-500/20 border-2 border-rose-400 text-right transition flex items-center justify-between';
+                anyBtn.querySelector('.fa-regular, .fa-solid.fa-circle-check').className = 'fa-solid fa-circle-check text-rose-400 text-lg';
+
+                rustBtn.className = 'p-3.5 rounded-2xl bg-slate-800/60 border-2 border-white/10 hover:border-white/25 text-right transition flex items-center justify-between';
+                rustBtn.querySelector('.fa-regular, .fa-solid.fa-circle-check').className = 'fa-regular fa-circle text-slate-500 text-lg';
+
+                launchLabel.textContent = 'فتح AnyDesk والاتصال الآن';
+            }
+            renderDeviceGuide();
+        }
+
+        function selectDevice(device) {
+            appState.selectedDevice = device;
+            document.querySelectorAll('.dev-btn').forEach(btn => {
+                btn.className = 'dev-btn p-3 rounded-2xl bg-slate-800/60 border border-white/10 text-slate-300 hover:border-white/25 flex flex-col items-center gap-1.5 transition';
+            });
+
+            const activeBtn = document.getElementById(`dev-btn-${device}`);
+            if (activeBtn) {
+                activeBtn.className = 'dev-btn p-3 rounded-2xl bg-cyan-500/20 border border-cyan-400 text-cyan-200 flex flex-col items-center gap-1.5 transition';
+            }
+
+            // إظهار أو إخفاء تنبيه الآيفون الذكي
+            const iosBox = document.getElementById('ios-notice-box');
+            if (device === 'iphone') {
+                iosBox.classList.remove('hidden');
+            } else {
+                iosBox.classList.add('hidden');
+            }
+
+            renderDeviceGuide();
+        }
+
+        function renderDeviceGuide() {
+            const guide = deviceGuides[appState.selectedDevice];
+            const appName = appState.selectedApp === 'rustdesk' ? 'RustDesk' : 'AnyDesk';
+            const badge = document.getElementById('guide-device-badge');
+            const list = document.getElementById('dynamic-steps-list');
+
+            badge.textContent = `${guide.label} • ${appName}`;
+
+            list.innerHTML = guide.steps.map((step, index) => `
+                <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-white/10 flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-500 to-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${index + 1}
+                    </div>
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white">${step.title}</h4>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-relaxed">
+                            ${step.desc.replace('{APP}', appName)}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateRandomSessionId() {
+            const part1 = Math.floor(100 + Math.random() * 900);
+            const part2 = Math.floor(100 + Math.random() * 900);
+            const part3 = Math.floor(100 + Math.random() * 900);
+            document.getElementById('remote-id-input').value = `${part1} ${part2} ${part3}`;
+            showToast('تم توليد رمز جلسة تجريبي جديد', 'info');
+        }
+
+        function copySessionIdOnly() {
+            const val = document.getElementById('remote-id-input').value.trim();
+            if (!val) {
+                showToast('الرجاء إدخال رمز الجلسة أولاً', 'warning');
+                return;
+            }
+            if (copyToClipboardFallback(val)) {
+                showToast(`تم نسخ الرمز: ${val}`, 'success');
+            }
+        }
+
+        function launchRemoteDeepLink() {
+            const rawId = document.getElementById('remote-id-input').value.replace(/\s+/g, '');
+            if (!rawId) {
+                showToast('اكتب رمز الجلسة (ID) الخاص بصاحبك أولاً', 'warning');
+                return;
+            }
+
+            const appName = appState.selectedApp === 'rustdesk' ? 'RustDesk' : 'AnyDesk';
+            const deepUrl = appState.selectedApp === 'rustdesk' 
+                ? `rustdesk://connection/new/${rawId}` 
+                : `anydesk:${rawId}`;
+
+            showToast(`جاري محاولة فتح تطبيق ${appName} للاتصال بالرمز (${rawId})...`, 'success');
+            
+            // محاولة فتح رابط التطبيق المباشر
+            window.location.href = deepUrl;
+        }
+
+        function copyWhatsappInviteMessage() {
+            const rawId = document.getElementById('remote-id-input').value.trim() || '---';
+            const appName = appState.selectedApp === 'rustdesk' ? 'RustDesk' : 'AnyDesk';
+            const deviceLabel = deviceGuides[appState.selectedDevice].label;
+            const downloadLink = appState.selectedApp === 'rustdesk' 
+                ? appState.downloadUrl 
+                : 'https://anydesk.com/downloads';
+
+            const message = [
+                `👋 *دعوة جلسة مساعدة فورية عبر (${appState.platformName})*`,
+                `📱 *الجهاز:* ${deviceLabel}`,
+                `🛠️ *البرنامج المطلوب:* ${appName}`,
+                `🔗 *رابط التحميل السريع:* ${downloadLink}`,
+                `🔑 *رمز الجلسة المتفق عليه:* ${rawId}`,
+                ``,
+                `📌 *الخطوات:* افتح التطبيق، أرسل لي رقم الـ ID الظاهر عندك، واضغط "موافقة / Accept" عند اتصالي بك.`
+            ].join('\n');
+
+            if (copyToClipboardFallback(message)) {
+                showToast('تم نسخ رسالة الدعوة المنسقة! الصقها في واتساب صاحبك الآن.', 'success');
+            }
+        }
+
+        /* =====================================================================
+           6. لوحة إعدادات المشرف المصغرة (Admin Quick Panel) والتواصل
+           ===================================================================== */
+        function toggleAdminModal(show) {
+            const modal = document.getElementById('admin-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveAdminSettings() {
+            const nameInput = document.getElementById('admin-platform-name').value.trim();
+            const waInput = document.getElementById('admin-whatsapp-number').value.trim();
+            const urlInput = document.getElementById('admin-download-url').value.trim();
+
+            if (nameInput) {
+                appState.platformName = nameInput;
+                document.getElementById('display-platform-name').textContent = nameInput;
+            }
+            if (waInput) {
+                appState.whatsappNumber = waInput.replace(/[^0-9]/g, '');
+            }
+            if (urlInput) {
+                appState.downloadUrl = urlInput;
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    platformName: appState.platformName,
+                    whatsappNumber: appState.whatsappNumber,
+                    downloadUrl: appState.downloadUrl
+                }));
+            } catch (e) {
+                // تجاهل أخطاء التخزين
+            }
+
+            toggleAdminModal(false);
+            showToast('تم حفظ وتحديث إعدادات البلس بنجاح!', 'success');
+        }
+
+        function openQuickWhatsapp() {
+            const text = encodeURIComponent(`السلام عليكم، أحتاج مساعدة عبر (${appState.platformName})`);
+            window.open(`https://wa.me/${appState.whatsappNumber}?text=${text}`, '_blank');
+        }
+
+        /* =====================================================================
+           7. التهيئة عند تحميل الصفحة
+           ===================================================================== */
+        window.onload = function () {
+            loadSavedAdminSettings();
+            resizeCanvas();
+            renderLoop();
+            renderDeviceGuide();
+            initPeerJS();
+        };
+    </script>
 </body>
 </html>
