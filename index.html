@@ -3,485 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a0a0f">
-<title>ALMOGHANI IPTV | مشغل الأفلام</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>ALMOGHANI IPTV</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
-:root{
-  --bg:#0a0a0f;
-  --panel:#14141f;
-  --panel2:#1c1c2a;
-  --line:rgba(255,255,255,.08);
-  --text:#f5f5f7;
-  --muted:#8b8fa3;
-  --accent:#ff6b35;
-  --glow:rgba(255,107,53,.35);
-  --font:'Cairo',sans-serif;
-}
+:root{--bg:#0a0a0f;--panel:#14141f;--panel2:#1c1c2a;--line:rgba(255,255,255,.08);--text:#f5f5f7;--muted:#8b8fa3;--accent:#ff6b35;--glow:rgba(255,107,53,.35);--font:'Cairo',sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:var(--font);
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-}
-button,input,select{font:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+button,input{font:inherit}
 button{cursor:pointer;color:inherit;border:0}
 
-/* ===== الشاشة ===== */
-.stage{
-  width:100%;
-  background:#000;
-  position:relative;
-  aspect-ratio:16/9;
-  max-height:78vh;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-}
-.stage video{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  background:#000;
-}
-.stage .placeholder{
-  position:absolute;
-  text-align:center;
-  color:var(--muted);
-  font-size:14px;
-  pointer-events:none;
-}
-.stage .placeholder b{
-  display:block;
-  font-size:48px;
-  color:var(--accent);
-  margin-bottom:10px;
-}
-.stage .msg{
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  max-width:min(520px,90%);
-  padding:14px 18px;
-  border-radius:12px;
-  background:rgba(20,20,31,.92);
-  border:1px solid rgba(255,107,53,.4);
-  color:#ffb89a;
-  font-size:13px;
-  line-height:1.8;
-  text-align:center;
-  display:none;
-}
-.stage .msg.error{
-  border-color:rgba(255,83,83,.4);
-  color:#ffb4b4;
-  background:rgba(42,18,18,.92);
-}
-.stage .loading{
-  position:absolute;
-  inset:0;
-  display:none;
-  place-items:center;
-  background:rgba(0,0,0,.6);
-}
-.stage .loading.show{display:grid}
-.stage .loading .spin{
-  width:50px;height:50px;
-  border-radius:50%;
-  border:3px solid rgba(255,255,255,.13);
-  border-top-color:var(--accent);
-  animation:spin 1s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
+.wrap{width:100%;max-width:900px}
+.stage{width:100%;background:#000;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.stage .placeholder{position:absolute;text-align:center;color:var(--muted);font-size:14px;pointer-events:none}
+.stage .placeholder b{display:block;font-size:52px;color:var(--accent);margin-bottom:10px}
 
-/* ===== شريط التحكم ===== */
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  padding:12px 16px;
-  background:var(--panel);
-  border-bottom:1px solid var(--line);
-  align-items:center;
-}
-.controls .btn{
-  padding:9px 14px;
-  border-radius:10px;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  font-size:13px;
-  font-weight:700;
-  transition:.2s;
-}
-.controls .btn:hover{
-  border-color:var(--accent);
-  box-shadow:0 0 16px var(--glow);
-  transform:translateY(-1px);
-}
-.controls .btn.primary{
-  background:linear-gradient(135deg,var(--accent),#c0392b);
-  color:#fff;
-  border:0;
-}
-.controls select{
-  padding:9px 10px;
-  border-radius:10px;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  color:var(--text);
-  font-size:13px;
-}
-.controls .spacer{flex:1}
-.controls .title{
-  font-size:12px;
-  color:var(--muted);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:240px;
-}
-.controls .title b{color:var(--text);font-size:13px}
-
-/* ===== زر إضافة الرابط + قائمة الروابط ===== */
-.addbar{
-  display:flex;
-  gap:8px;
-  padding:12px 16px;
-  background:var(--panel);
-  border-bottom:1px solid var(--line);
-  flex-wrap:wrap;
-  align-items:center;
-}
-.addbar input{
-  flex:1;
-  min-width:200px;
-  padding:10px 14px;
-  border-radius:10px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  color:var(--text);
-  outline:none;
-  font-size:13px;
-}
-.addbar input:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px var(--glow);
-}
-.addbar .btn{
-  padding:10px 16px;
-  border-radius:10px;
-  background:linear-gradient(135deg,var(--accent),#c0392b);
-  color:#fff;
-  border:0;
-  font-size:13px;
-  font-weight:700;
-  transition:.2s;
-}
-.addbar .btn:hover{box-shadow:0 0 18px var(--glow);transform:translateY(-1px)}
-
-/* ===== قائمة الروابط المحفوظة ===== */
-.saved{
-  padding:12px 16px 20px;
-  background:var(--bg);
-  flex:1;
-}
-.saved h3{
-  margin:0 0 10px;
-  font-size:13px;
-  color:var(--muted);
-  font-weight:700;
-}
-.saved-list{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.saved-item{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:10px 12px;
-  border-radius:10px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  font-size:12px;
-  cursor:pointer;
-  transition:.2s;
-}
-.saved-item:hover{
-  border-color:var(--accent);
-  background:var(--panel2);
-}
-.saved-item.active{
-  border-color:var(--accent);
-  box-shadow:0 0 0 1px var(--accent),0 0 16px var(--glow);
-}
-.saved-item .name{
-  flex:1;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.saved-item .del{
-  width:26px;height:26px;
-  border-radius:8px;
-  background:rgba(255,255,255,.06);
-  border:1px solid var(--line);
-  font-size:12px;
-  display:grid;
-  place-items:center;
-  flex:0 0 auto;
-}
-.saved-item .del:hover{
-  background:rgba(255,83,83,.2);
-  border-color:rgba(255,83,83,.4);
-  color:#ffb4b4;
-}
-.empty{
-  padding:20px;
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  border:1px dashed var(--line);
-  border-radius:10px;
-}
-.toast{
-  position:fixed;
-  bottom:20px;
-  left:20px;
-  z-index:80;
-  background:var(--panel2);
-  border:1px solid var(--accent);
-  border-radius:10px;
-  padding:10px 16px;
-  box-shadow:0 0 25px var(--glow);
-  font-size:12px;
-  opacity:0;
-  transform:translateY(15px);
-  transition:.25s;
-  pointer-events:none;
-}
-.toast.show{opacity:1;transform:none}
+.bar{display:flex;gap:10px;margin-top:16px;align-items:center}
+.bar input{flex:1;padding:14px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);outline:none;font-size:14px;direction:ltr;text-align:left}
+.bar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.bar button{padding:14px 28px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#c0392b);color:#fff;font-size:14px;font-weight:800;transition:.2s;white-space:nowrap}
+.bar button:hover{box-shadow:0 0 22px var(--glow);transform:translateY(-1px)}
 
 @media(max-width:600px){
-  .controls{padding:10px 12px}
-  .controls .btn{padding:8px 11px;font-size:12px}
-  .addbar{padding:10px 12px}
-  .addbar input{min-width:150px}
-  .saved{padding:10px 12px 16px}
-  .controls .title{max-width:140px}
+  body{padding:12px}
+  .bar{flex-direction:column}
+  .bar input,.bar button{width:100%}
 }
 </style>
 </head>
 <body>
 
-<!-- الشاشة -->
-<div class="stage">
-  <video id="video" controls playsinline crossorigin="anonymous"></video>
-  <div class="placeholder" id="placeholder"><b>▶</b>أضف رابطاً في الأسفل للبدء</div>
-  <div class="loading" id="loading"><div class="spin"></div></div>
-  <div class="msg" id="msg"></div>
-</div>
+<div class="wrap">
+  <div class="stage">
+    <video id="video" controls playsinline></video>
+    <div class="placeholder" id="placeholder"><b>▶</b>الصق رابط الفيلم ثم اضغط تشغيل</div>
+  </div>
 
-<!-- شريط التحكم -->
-<div class="controls">
-  <button class="btn primary" id="playBtn">▶ تشغيل</button>
-  <button class="btn" id="pauseBtn">Ⅱ إيقاف</button>
-  <button class="btn" id="muteBtn">◖ كتم</button>
-  <button class="btn" id="fsBtn">⛶ ملء الشاشة</button>
-  <select id="qualitySelect"><option value="-1">الجودة: تلقائي</option></select>
-  <button class="btn" id="vlcBtn">▶ VLC</button>
-  <button class="btn" id="copyBtn">نسخ الرابط</button>
-  <span class="spacer"></span>
-  <span class="title">الآن: <b id="nowTitle">—</b></span>
-</div>
-
-<!-- زر إضافة الرابط -->
-<div class="addbar">
-  <input id="urlInput" placeholder="الصق رابط الفيلم أو القناة هنا... مثال: http://ebh48.top:80/movie/.../250466.mkv">
-  <button class="btn" id="addBtn">＋ إضافة وتشغيل</button>
-</div>
-
-<!-- قائمة الروابط المحفوظة -->
-<div class="saved">
-  <h3>الروابط المحفوظة</h3>
-  <div class="saved-list" id="savedList">
-    <div class="empty">لا توجد روابط محفوظة بعد.</div>
+  <div class="bar">
+    <input id="urlInput" placeholder="https://example.com/movie.mkv" autocomplete="off">
+    <button id="playBtn">▶ تشغيل</button>
   </div>
 </div>
-
-<div class="toast" id="toast"></div>
 
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let hls=null,currentUrl='',currentName='',saved=[];
 
-/* ===== تحميل الروابط المحفوظة ===== */
-function loadSaved(){
-  try{saved=JSON.parse(localStorage.getItem('almoghani_movie_links'))||[]}
-  catch(e){saved=[]}
-  if(!Array.isArray(saved))saved=[];
-}
-function saveSaved(){
-  localStorage.setItem('almoghani_movie_links',JSON.stringify(saved));
-}
-function toast(msg){
-  const t=$('toast');t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2400);
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-/* ===== عرض القائمة ===== */
-function renderSaved(){
-  const root=$('savedList');
-  if(!saved.length){
-    root.innerHTML='<div class="empty">لا توجد روابط محفوظة بعد.</div>';
-    return;
-  }
-  root.innerHTML='';
-  saved.forEach(item=>{
-    const row=document.createElement('div');
-    row.className='saved-item'+(currentUrl===item.url?' active':'');
-    row.innerHTML=`<span class="name">${esc(item.name)}</span><button class="del" title="حذف">✕</button>`;
-    row.querySelector('.name').onclick=()=>play(item.url,item.name);
-    row.querySelector('.del').onclick=(e)=>{
-      e.stopPropagation();
-      saved=saved.filter(x=>x.id!==item.id);
-      saveSaved();renderSaved();toast('تم حذف الرابط');
-    };
-    root.appendChild(row);
-  });
-}
-
-/* ===== رسائل ===== */
-function showMsg(msg,error=false){
-  const m=$('msg');
-  if(!msg){m.style.display='none';return}
-  m.textContent=msg;
-  m.className='msg'+(error?' error':'');
-  m.style.display='block';
-}
-function setLoading(on){$('loading').classList.toggle('show',on)}
-
-/* ===== التشغيل ===== */
-function play(url,name){
-  if(!url)return;
-  currentUrl=url;
-  currentName=name||'';
-  $('nowTitle').textContent=name||url;
-  $('placeholder').style.display='none';
-  showMsg('');
-  renderSaved();
-  const v=$('video');
-  if(hls){hls.destroy();hls=null}
-  v.pause();v.removeAttribute('src');v.load();
-  setLoading(true);
-  const ext=(url.split('?')[0].split('.').pop()||'').toLowerCase();
-  const done=()=>setLoading(false);
-  if((ext==='m3u8'||ext==='ts'||ext==='')&&window.Hls&&Hls.isSupported()){
-    hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});
-    hls.loadSource(url);
-    hls.attachMedia(v);
-    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-      done();
-      fillQuality();
-      v.play().catch(()=>showMsg('اضغط زر تشغيل لبدء البث.'));
-    });
-    hls.on(Hls.Events.ERROR,(_,data)=>{
-      if(data.fatal){
-        done();
-        showMsg('تعذر تشغيل البث. قد يكون السبب CORS أو منع الوصول أو صيغة غير مدعومة. جرّب VLC.',true);
-        hls.destroy();hls=null;
-      }
-    });
-  }else if(v.canPlayType('application/vnd.apple.mpegurl')&&ext==='m3u8'){
-    v.src=url;
-    v.onloadedmetadata=()=>{done();v.play().catch(()=>showMsg('اضغط زر تشغيل لبدء البث.'))};
-    v.onerror=()=>{done();showMsg('تعذر تشغيل البث. جرّب VLC.',true)};
-  }else{
-    v.src=url;
-    v.onloadedmetadata=()=>{done();v.play().catch(()=>showMsg('اضغط زر تشغيل لبدء البث.'))};
-    v.onerror=()=>{done();showMsg('تعذر تشغيل هذا الرابط داخل المتصفح. جرّب VLC أو انسخ الرابط.',true)};
-  }
-}
-
-function fillQuality(){
-  const sel=$('qualitySelect');
-  sel.innerHTML='<option value="-1">الجودة: تلقائي</option>';
-  if(!hls)return;
-  hls.levels.forEach((l,i)=>{
-    const o=document.createElement('option');
-    o.value=i;
-    o.textContent=(l.height?l.height+'p':Math.round(l.bitrate/1000)+' kbps');
-    sel.appendChild(o);
-  });
-}
-
-/* ===== إضافة رابط ===== */
-function addLink(){
-  const input=$('urlInput');
-  const url=input.value.trim();
-  if(!url){toast('الصق الرابط أولاً');return}
+function play(){
+  const url=$('urlInput').value.trim();
+  if(!url){alert('الصق الرابط أولاً');return}
   try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0}
-  catch(e){toast('الرابط غير صالح');return}
-  // اسم تلقائي من آخر جزء من الرابط
-  let name=decodeURIComponent(url.split('?')[0].split('/').pop()||'رابط');
-  name=name.replace(/\.[^.]+$/,'')||'رابط';
-  const item={id:'l-'+Date.now(),name,url};
-  saved.push(item);
-  saveSaved();
-  input.value='';
-  renderSaved();
-  play(url,name);
-  toast('تمت الإضافة والتشغيل');
+  catch(e){alert('الرابط غير صالح');return}
+
+  // فتح في نافذة متصفح جديدة تشغّل الفيديو مباشرة
+  const w=window.open('', '_blank');
+  if(!w){alert('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة');return}
+
+  const html=`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALMOGHANI IPTV</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;height:100%;overflow:hidden;font-family:system-ui,sans-serif}
+video{width:100%;height:100%;background:#000;object-fit:contain;display:block}
+</style>
+</head>
+<body>
+<video id="v" controls autoplay playsinline></video>
+<script>
+const url=${JSON.stringify(url)};
+document.getElementById('v').src=url;
+<\/script>
+</body>
+</html>`;
+
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
 }
-$('addBtn').onclick=addLink;
-$('urlInput').addEventListener('keydown',e=>{
-  if(e.key==='Enter'){e.preventDefault();addLink()}
-});
 
-/* ===== أزرار التحكم ===== */
-$('playBtn').onclick=()=>$('video').play().catch(()=>showMsg('تعذر بدء التشغيل.',true));
-$('pauseBtn').onclick=()=>$('video').pause();
-$('muteBtn').onclick=()=>{
-  const v=$('video');
-  v.muted=!v.muted;
-  $('muteBtn').textContent=v.muted?'◖ إلغاء الكتم':'◖ كتم';
-};
-$('fsBtn').onclick=()=>{
-  const v=$('video');
-  if(v.requestFullscreen)v.requestFullscreen();
-  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
-};
-$('qualitySelect').onchange=()=>{if(hls)hls.currentLevel=Number($('qualitySelect').value)};
-$('vlcBtn').onclick=()=>{
-  if(!currentUrl){toast('أضف رابطاً أولاً');return}
-  location.href='vlc://'+currentUrl.replace(/^https?:\/\//,'');
-  showMsg('إذا لم يفتح VLC تلقائياً، انسخ الرابط وافتحه يدوياً من VLC.');
-};
-$('copyBtn').onclick=async()=>{
-  if(!currentUrl){toast('أضف رابطاً أولاً');return}
-  try{await navigator.clipboard.writeText(currentUrl);toast('تم نسخ الرابط')}
-  catch(e){
-    const t=document.createElement('textarea');
-    t.value=currentUrl;document.body.appendChild(t);t.select();
-    document.execCommand('copy');t.remove();toast('تم نسخ الرابط');
-  }
-};
-
-/* ===== بدء ===== */
-loadSaved();
-renderSaved();
+$('playBtn').onclick=play;
+$('urlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
 </script>
 </body>
 </html>
