@@ -12,8 +12,12 @@
       --aleem-bg: linear-gradient(135deg, #071f15 0%, #133b29 45%, #2a2109 100%);
       --aleem-surface: rgba(8, 30, 21, 0.78);
       --aleem-btn-grad: linear-gradient(135deg, #fff3b0 0%, #eab308 45%, #854d0e 100%);
+      --aleem-btn-bg: #eab308;
+      --aleem-btn-text: #09130d;
+      --aleem-btn-border: #facc15;
       --aleem-border: #facc15;
       --aleem-text: #fef9c3;
+      --aleem-accent-text: #fde047;
     }
 
     * {
@@ -44,10 +48,15 @@
 
     .aleem-shiny-btn {
       background: var(--aleem-btn-grad) !important;
-      color: #09130d !important;
-      border: 1px solid var(--aleem-border) !important;
+      color: var(--aleem-btn-text) !important;
+      border: 1px solid var(--aleem-btn-border) !important;
       box-shadow: 0 0 16px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.72);
       transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .aleem-shiny-btn.flat-btn {
+      background: var(--aleem-btn-bg) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     }
 
     .aleem-shiny-btn:hover {
@@ -332,29 +341,65 @@
         <button type="button" data-adm-tab="typography" onclick="admSwitchTab('typography')" class="adm-tab aleem-shiny-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">الخطوط العربية (10)</button>
         <button type="button" data-adm-tab="overlays" onclick="admSwitchTab('overlays')" class="adm-tab aleem-shiny-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">الهيدر والقطع والشريط</button>
         <button type="button" data-adm-tab="sections" onclick="admSwitchTab('sections')" class="adm-tab aleem-shiny-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">إدارة الأقسام</button>
+        <button type="button" data-adm-tab="leads" onclick="admSwitchTab('leads')" class="adm-tab aleem-shiny-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">طلبات التواصل</button>
         <button type="button" data-adm-tab="security" onclick="admSwitchTab('security')" class="adm-tab aleem-shiny-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">الأمان (PIN)</button>
       </div>
 
-      <!-- Tab 1: Shiny Metallic Palettes -->
-      <div id="admTab-design" class="adm-card space-y-4">
-        <h3 class="font-bold text-base text-amber-200">ألوان الخلفيات والتصميم والأزرار (ذهب بألوان / ألماس / فضة براقة)</h3>
+      <!-- Tab 1: Shiny Metallic Palettes & Custom Button/Text Colors -->
+      <div id="admTab-design" class="adm-card space-y-5">
+        <h3 class="font-bold text-base text-amber-200">ألوان الخلفيات والتصميم والأزرار (ذهب بألوان / ألماس / فضة / نيون / عنابي)</h3>
         <div class="grid md:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs mb-1.5 opacity-85">لون الخلفية والتصميم العام</label>
-            <select id="admPaletteSelect" class="adm-input" onchange="admPreviewLuxury()"></select>
+            <select id="admPaletteSelect" class="adm-input" onchange="admOnPresetChange('palette')"></select>
           </div>
           <div>
-            <label class="block text-xs mb-1.5 opacity-85">لمعة الأزرار</label>
-            <select id="admButtonPaletteSelect" class="adm-input" onchange="admPreviewLuxury()"></select>
+            <label class="block text-xs mb-1.5 opacity-85">لمعة الأزرار الجاهزة</label>
+            <select id="admButtonPaletteSelect" class="adm-input" onchange="admOnPresetChange('button')"></select>
           </div>
         </div>
-        <div id="admPaletteSwatches" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1"></div>
+        <div id="admPaletteSwatches" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-1"></div>
+
+        <div class="border-t border-amber-300/25 pt-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-sm text-amber-200">تخصيص ألوان الأزرار والنصوص بدقة (مباشر)</h4>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="admButtonGradientToggle" type="checkbox" onchange="admPreviewLuxury()" />
+              <span>تفعيل التدرج اللامع للأزرار</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="block text-[11px] mb-1 opacity-85">لون خلفية الزر</label>
+              <input id="admBtnBgColor" type="color" class="adm-input h-10 p-1 cursor-pointer" oninput="admPreviewLuxury()" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1 opacity-85">لون نص الزر</label>
+              <input id="admBtnTextColor" type="color" class="adm-input h-10 p-1 cursor-pointer" oninput="admPreviewLuxury()" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1 opacity-85">لون إطار الزر</label>
+              <input id="admBtnBorderColor" type="color" class="adm-input h-10 p-1 cursor-pointer" oninput="admPreviewLuxury()" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1 opacity-85">لون الخط الأساسي</label>
+              <input id="admTextColor" type="color" class="adm-input h-10 p-1 cursor-pointer" oninput="admPreviewLuxury()" />
+            </div>
+            <div>
+              <label class="block text-[11px] mb-1 opacity-85">لون العناوين والتمييز</label>
+              <input id="admAccentTextColor" type="color" class="adm-input h-10 p-1 cursor-pointer" oninput="admPreviewLuxury()" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="admSyncColorsFromPreset()" class="aleem-shiny-btn w-full h-10 rounded-xl text-xs font-bold">مطابقة مع القالب</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Tab 2: 10 Arabic Google Fonts -->
       <div id="admTab-typography" class="adm-card space-y-4 hidden">
-        <h3 class="font-bold text-base text-amber-200">10 خطوط عربية + الحجم والسُمك والميلان</h3>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <h3 class="font-bold text-base text-amber-200">10 خطوط عربية + اللون + الحجم والسُمك والميلان</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label class="block text-xs mb-1.5 opacity-85">نوع الخط العربي</label>
             <select id="admFontFamily" class="adm-input" onchange="admPreviewLuxury()"></select>
@@ -379,9 +424,15 @@
               <option value="italic">مائل (Italic)</option>
             </select>
           </div>
+          <div>
+            <label class="block text-xs mb-1.5 opacity-85">لون الخط</label>
+            <input id="admTypoColor" type="color" class="adm-input h-[42px] p-1 cursor-pointer" oninput="admSyncTypoColor()" />
+          </div>
         </div>
-        <div id="admFontSample" class="rounded-xl border border-amber-300/35 bg-black/45 p-5 text-center">
-          شركة عليم العقارية — نص تجريبي لمعاينة الخط العربي والحجم والسُمك والميلان بشكل فوري.
+        <div id="admFontSample" class="rounded-xl border border-amber-300/35 bg-black/45 p-5 text-center space-y-2">
+          <div id="admFontSampleTitle" class="text-lg font-extrabold">شركة عليم العقارية — معاينة العناوين والتمييز</div>
+          <div>نص تجريبي لمعاينة الخط العربي والحجم والسُمك والميلان واللون بشكل فوري.</div>
+          <button type="button" class="aleem-shiny-btn px-4 py-1.5 rounded-xl text-xs font-bold mt-1">زر معاينة حي</button>
         </div>
       </div>
 
@@ -425,7 +476,19 @@
         <div id="admSectionsList" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 5: Security (PIN) -->
+      <!-- Tab 5: Saved Leads Management -->
+      <div id="admTab-leads" class="adm-card space-y-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-amber-200">طلبات التواصل وحجز المعاينة</h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="admExportLeadsJson()" class="aleem-shiny-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">تصدير الطلبات JSON</button>
+            <button type="button" onclick="admClearLeads()" class="aleem-shiny-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">حذف الكل</button>
+          </div>
+        </div>
+        <div id="admLeadsList" class="space-y-2"></div>
+      </div>
+
+      <!-- Tab 6: Security (PIN) -->
       <div id="admTab-security" class="adm-card space-y-3 hidden">
         <h3 class="font-bold text-base text-amber-200">تغيير رمز الدخول للوحة (PIN)</h3>
         <p class="text-xs opacity-80">الرمز الافتراضي هو: <strong>1234</strong></p>
@@ -468,7 +531,11 @@
         bg: 'linear-gradient(135deg, #071f15 0%, #133b29 45%, #2a2109 100%)',
         surface: 'rgba(8, 30, 21, 0.78)',
         accent: 'linear-gradient(135deg, #fff3b0 0%, #eab308 45%, #854d0e 100%)',
+        btnBg: '#eab308',
+        btnText: '#09130d',
+        btnBorder: '#facc15',
         text: '#fef9c3',
+        accentText: '#fde047',
         border: '#facc15'
       },
       'rose-gold-shine': {
@@ -476,7 +543,11 @@
         bg: 'linear-gradient(135deg, #241117 0%, #4a1e2b 50%, #2b1712 100%)',
         surface: 'rgba(54, 20, 31, 0.8)',
         accent: 'linear-gradient(135deg, #ffe4e6 0%, #fb7185 45%, #be123c 100%)',
+        btnBg: '#fb7185',
+        btnText: '#1c0910',
+        btnBorder: '#fda4af',
         text: '#fff1f2',
+        accentText: '#fda4af',
         border: '#fda4af'
       },
       'champagne-gold': {
@@ -484,7 +555,11 @@
         bg: 'linear-gradient(135deg, #1b1912 0%, #3a3322 50%, #1f1b10 100%)',
         surface: 'rgba(46, 40, 26, 0.8)',
         accent: 'linear-gradient(135deg, #fefce8 0%, #fde047 50%, #a16207 100%)',
+        btnBg: '#fde047',
+        btnText: '#1b1606',
+        btnBorder: '#fef08a',
         text: '#fefce8',
+        accentText: '#fef08a',
         border: '#fde047'
       },
       'diamond-ice': {
@@ -492,7 +567,11 @@
         bg: 'linear-gradient(135deg, #081826 0%, #12324a 50%, #0b2233 100%)',
         surface: 'rgba(13, 39, 59, 0.8)',
         accent: 'linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #0284c7 100%)',
+        btnBg: '#38bdf8',
+        btnText: '#051522',
+        btnBorder: '#bae6fd',
         text: '#f0f9ff',
+        accentText: '#7dd3fc',
         border: '#7dd3fc'
       },
       'silver-mirror': {
@@ -500,8 +579,36 @@
         bg: 'linear-gradient(135deg, #14171a 0%, #2b3036 50%, #181c20 100%)',
         surface: 'rgba(34, 39, 45, 0.82)',
         accent: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 48%, #475569 100%)',
+        btnBg: '#cbd5e1',
+        btnText: '#0f172a',
+        btnBorder: '#f8fafc',
         text: '#f8fafc',
+        accentText: '#e2e8f0',
         border: '#e2e8f0'
+      },
+      'emerald-neon': {
+        nameAr: 'زمردي نيون لامع',
+        bg: 'linear-gradient(135deg, #041d16 0%, #093b2c 50%, #05261c 100%)',
+        surface: 'rgba(6, 42, 31, 0.82)',
+        accent: 'linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%)',
+        btnBg: '#10b981',
+        btnText: '#031710',
+        btnBorder: '#6ee7b7',
+        text: '#ecfdf5',
+        accentText: '#6ee7b7',
+        border: '#34d399'
+      },
+      'burgundy-glow': {
+        nameAr: 'عنابي متوهج',
+        bg: 'linear-gradient(135deg, #1e0810 0%, #431022 50%, #240913 100%)',
+        surface: 'rgba(56, 13, 28, 0.82)',
+        accent: 'linear-gradient(135deg, #fecdd3 0%, #e11d48 52%, #881337 100%)',
+        btnBg: '#e11d48',
+        btnText: '#fff1f2',
+        btnBorder: '#fda4af',
+        text: '#ffe4e6',
+        accentText: '#fda4af',
+        border: '#fb7185'
       }
     };
 
@@ -515,6 +622,12 @@
       luxuryStyle: {
         palette: 'gold-royal',
         buttonShine: 'gold-royal',
+        buttonGradientEnabled: true,
+        buttonBgColor: '#eab308',
+        buttonTextColor: '#09130d',
+        buttonBorderColor: '#facc15',
+        textColor: '#fef9c3',
+        accentTextColor: '#fde047',
         headerOverlayText: 'عروض حصرية على المخططات المعتمدة — احجز معاينتك الآن',
         headerOverlayVisible: true,
         tickerVisible: true,
@@ -690,17 +803,38 @@
       const pal = SHINY_THEMES[appData.luxuryStyle.palette] || SHINY_THEMES['gold-royal'];
       const btnPal = SHINY_THEMES[appData.luxuryStyle.buttonShine] || pal;
       const typo = appData.typographyExt;
+      const ls = appData.luxuryStyle;
+
+      const textColor = ls.textColor || pal.text;
+      const accentTextColor = ls.accentTextColor || pal.accentText || '#fde047';
+      const btnBg = ls.buttonBgColor || btnPal.btnBg || '#eab308';
+      const btnText = ls.buttonTextColor || btnPal.btnText || '#09130d';
+      const btnBorder = ls.buttonBorderColor || btnPal.btnBorder || pal.border;
+      const gradEnabled = ls.buttonGradientEnabled !== false;
 
       document.documentElement.style.setProperty('--aleem-bg', pal.bg);
       document.documentElement.style.setProperty('--aleem-surface', pal.surface);
       document.documentElement.style.setProperty('--aleem-btn-grad', btnPal.accent);
+      document.documentElement.style.setProperty('--aleem-btn-bg', btnBg);
+      document.documentElement.style.setProperty('--aleem-btn-text', btnText);
+      document.documentElement.style.setProperty('--aleem-btn-border', btnBorder);
       document.documentElement.style.setProperty('--aleem-border', pal.border);
-      document.documentElement.style.setProperty('--aleem-text', pal.text);
+      document.documentElement.style.setProperty('--aleem-text', textColor);
+      document.documentElement.style.setProperty('--aleem-accent-text', accentTextColor);
+
+      document.querySelectorAll('.aleem-shiny-btn').forEach(btn => {
+        btn.classList.toggle('flat-btn', !gradEnabled);
+      });
+
+      document.querySelectorAll('#landingView h1, #landingView h2, #landingView h3, .text-amber-200').forEach(el => {
+        el.style.color = accentTextColor;
+      });
 
       document.body.style.fontFamily = `'${typo.fontFamily}', sans-serif`;
       document.body.style.fontSize = `${Number(typo.fontSizePx) || 16}px`;
       document.body.style.fontWeight = typo.fontWeight || '600';
       document.body.style.fontStyle = typo.fontStyle || 'normal';
+      document.body.style.color = textColor;
 
       const headerOverlay = document.getElementById('aleemHeaderOverlayText');
       if (headerOverlay) {
@@ -915,7 +1049,7 @@
 
       if (swatches) {
         swatches.innerHTML = Object.entries(SHINY_THEMES).map(([k, v]) => `
-          <button type="button" onclick="admPickPalette('${k}')" class="rounded-xl p-2.5 text-xs font-bold border border-white/30 text-center" style="background:${v.accent};color:#0b1610">
+          <button type="button" onclick="admPickPalette('${k}')" class="rounded-xl p-2 text-[11px] font-bold border border-white/30 text-center" style="background:${v.accent};color:${v.btnText}">
             ${smartEsc(v.nameAr)}
           </button>
         `).join('');
@@ -925,6 +1059,14 @@
       const t = appData.typographyExt;
       palSel.value = s.palette;
       btnSel.value = s.buttonShine;
+      document.getElementById('admButtonGradientToggle').checked = s.buttonGradientEnabled !== false;
+      document.getElementById('admBtnBgColor').value = s.buttonBgColor || '#eab308';
+      document.getElementById('admBtnTextColor').value = s.buttonTextColor || '#09130d';
+      document.getElementById('admBtnBorderColor').value = s.buttonBorderColor || '#facc15';
+      document.getElementById('admTextColor').value = s.textColor || '#fef9c3';
+      document.getElementById('admAccentTextColor').value = s.accentTextColor || '#fde047';
+      document.getElementById('admTypoColor').value = s.textColor || '#fef9c3';
+
       fontSel.value = t.fontFamily;
       document.getElementById('admFontSize').value = t.fontSizePx;
       document.getElementById('admFontWeight').value = t.fontWeight;
@@ -944,18 +1086,64 @@
       if (leadsCount) leadsCount.textContent = String((appData.leads || []).length);
 
       admRenderSections();
+      admRenderLeads();
+      admPreviewLuxury();
+    }
+
+    function admOnPresetChange(kind) {
+      const palKey = document.getElementById('admPaletteSelect').value || 'gold-royal';
+      const btnKey = document.getElementById('admButtonPaletteSelect').value || palKey;
+      const pal = SHINY_THEMES[palKey] || SHINY_THEMES['gold-royal'];
+      const btnPal = SHINY_THEMES[btnKey] || pal;
+
+      if (kind === 'palette') {
+        appData.luxuryStyle.textColor = pal.text;
+        appData.luxuryStyle.accentTextColor = pal.accentText;
+        document.getElementById('admTextColor').value = pal.text;
+        document.getElementById('admAccentTextColor').value = pal.accentText;
+        document.getElementById('admTypoColor').value = pal.text;
+      }
+      if (kind === 'button' || kind === 'palette') {
+        appData.luxuryStyle.buttonBgColor = btnPal.btnBg;
+        appData.luxuryStyle.buttonTextColor = btnPal.btnText;
+        appData.luxuryStyle.buttonBorderColor = btnPal.btnBorder;
+        document.getElementById('admBtnBgColor').value = btnPal.btnBg;
+        document.getElementById('admBtnTextColor').value = btnPal.btnText;
+        document.getElementById('admBtnBorderColor').value = btnPal.btnBorder;
+      }
+      admPreviewLuxury();
+    }
+
+    function admSyncColorsFromPreset() {
+      const palKey = document.getElementById('admPaletteSelect').value || 'gold-royal';
+      document.getElementById('admButtonPaletteSelect').value = palKey;
+      admOnPresetChange('palette');
+      admToast('تمت مطابقة ألوان الأزرار والنصوص مع القالب');
+    }
+
+    function admSyncTypoColor() {
+      const c = document.getElementById('admTypoColor').value;
+      document.getElementById('admTextColor').value = c;
       admPreviewLuxury();
     }
 
     function admPickPalette(key) {
       document.getElementById('admPaletteSelect').value = key;
       document.getElementById('admButtonPaletteSelect').value = key;
-      admPreviewLuxury();
+      admOnPresetChange('palette');
     }
 
     function admPreviewLuxury() {
       appData.luxuryStyle.palette = document.getElementById('admPaletteSelect').value || 'gold-royal';
       appData.luxuryStyle.buttonShine = document.getElementById('admButtonPaletteSelect').value || 'gold-royal';
+      appData.luxuryStyle.buttonGradientEnabled = !!document.getElementById('admButtonGradientToggle').checked;
+      appData.luxuryStyle.buttonBgColor = document.getElementById('admBtnBgColor').value || '#eab308';
+      appData.luxuryStyle.buttonTextColor = document.getElementById('admBtnTextColor').value || '#09130d';
+      appData.luxuryStyle.buttonBorderColor = document.getElementById('admBtnBorderColor').value || '#facc15';
+      appData.luxuryStyle.textColor = document.getElementById('admTextColor').value || '#fef9c3';
+      appData.luxuryStyle.accentTextColor = document.getElementById('admAccentTextColor').value || '#fde047';
+      document.getElementById('admTypoColor').value = appData.luxuryStyle.textColor;
+
       appData.luxuryStyle.headerOverlayVisible = !!document.getElementById('admHeaderToggle').checked;
       appData.luxuryStyle.headerOverlayText = document.getElementById('admHeaderText').value || '';
       appData.luxuryStyle.tickerVisible = !!document.getElementById('admTickerToggle').checked;
@@ -969,11 +1157,16 @@
       };
 
       const sample = document.getElementById('admFontSample');
+      const sampleTitle = document.getElementById('admFontSampleTitle');
       if (sample) {
         sample.style.fontFamily = `'${appData.typographyExt.fontFamily}', sans-serif`;
         sample.style.fontSize = appData.typographyExt.fontSizePx + 'px';
         sample.style.fontWeight = appData.typographyExt.fontWeight;
         sample.style.fontStyle = appData.typographyExt.fontStyle;
+        sample.style.color = appData.luxuryStyle.textColor;
+      }
+      if (sampleTitle) {
+        sampleTitle.style.color = appData.luxuryStyle.accentTextColor;
       }
 
       applyLuxuryDesign();
@@ -1048,6 +1241,50 @@
       document.getElementById('admNewPin').value = '';
       persistAppData();
       admToast('تم تحديث رمز PIN بنجاح');
+    }
+
+    function admRenderLeads() {
+      const list = document.getElementById('admLeadsList');
+      const count = document.getElementById('admLeadsCount');
+      const leads = Array.isArray(appData.leads) ? appData.leads : [];
+      if (count) count.textContent = String(leads.length);
+      if (!list) return;
+
+      list.innerHTML = leads.length ? leads.map(l => `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/25 bg-black/45 p-3 text-xs sm:text-sm">
+          <div class="space-y-0.5">
+            <div class="font-bold text-amber-200">${smartEsc(l.name)} · <span dir="ltr">${smartEsc(l.phone)}</span></div>
+            <div class="opacity-85">${smartEsc(l.interest)} ${l.city ? '· ' + smartEsc(l.city) : ''}</div>
+            ${l.msg ? `<div class="opacity-75 text-xs">${smartEsc(l.msg)}</div>` : ''}
+          </div>
+          <button type="button" onclick="admDeleteLead('${smartEsc(l.id)}')" class="aleem-shiny-btn px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>
+        </div>
+      `).join('') : '<div class="text-xs opacity-75 py-4 text-center">لا توجد طلبات تواصل محفوظة حالياً.</div>';
+    }
+
+    function admDeleteLead(id) {
+      appData.leads = (appData.leads || []).filter(l => String(l.id) !== String(id));
+      persistAppData();
+      admRenderLeads();
+      admToast('تم حذف الطلب');
+    }
+
+    function admClearLeads() {
+      appData.leads = [];
+      persistAppData();
+      admRenderLeads();
+      admToast('تم حذف جميع الطلبات');
+    }
+
+    function admExportLeadsJson() {
+      const blob = new Blob([JSON.stringify(appData.leads || [], null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aleem-leads-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      admToast('تم تصدير طلبات التواصل');
     }
 
     function admSaveAll() {
