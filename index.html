@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معاينة شركة عليم العقارية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style id="aleemLuxuryStyleTag">
+    :root {
+      --aleem-btn-grad: linear-gradient(135deg, #fff3b0, #eab308, #854d0e);
+      --aleem-border: #facc15;
+    }
+    .aleem-shiny-btn {
+      background: var(--aleem-btn-grad) !important;
+      color: #0b1610 !important;
+      border: 1px solid var(--aleem-border) !important;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .aleem-shiny-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .aleem-header-overlay {
+      background: linear-gradient(90deg, rgba(0,0,0,0.6), rgba(255,255,255,0.14), rgba(0,0,0,0.6));
+      border: 1px solid var(--aleem-border);
+      backdrop-filter: blur(6px);
+    }
+    .aleem-plot-overlay-badge {
+      position: absolute;
+      bottom: 8px;
+      inset-inline-start: 8px;
+      background: rgba(6, 27, 18, 0.88);
+      color: #fff;
+      border: 1px solid var(--aleem-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    @keyframes aleemTickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+    .aleem-ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: aleemTickerScroll 18s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen transition-all duration-300">
+  <header class="max-w-6xl mx-auto px-4 pt-5 pb-3 space-y-3">
+    <div class="relative rounded-2xl overflow-hidden border border-amber-400/50 h-56 bg-black/40">
+      <img id="heroSlideImg" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80" alt="واجهة عقارية" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-5">
+        <h1 class="text-2xl md:text-3xl font-extrabold text-amber-200">شركة عليم العقارية</h1>
+        <p class="text-xs md:text-sm text-white/85">معاينة تفاعلية للألوان اللامعة، الخطوط العشرة، الأقسام، واللوحة</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pb-12 space-y-6">
+    <section class="rounded-2xl border border-amber-400/40 bg-black/35 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-amber-200">الأراضي والسكن</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportJsonBackup()" class="px-3 py-1.5 rounded-xl text-xs font-bold">تصدير JSON</button>
+          <label class="px-3 py-1.5 rounded-xl text-xs font-bold aleem-shiny-btn cursor-pointer">
+            استيراد JSON
+            <input type="file" accept="application/json" class="hidden" onchange="importJsonBackup(event)" />
+          </label>
+          <button type="button" onclick="resetAllToDefault()" class="px-3 py-1.5 rounded-xl text-xs font-bold">استعادة الافتراضي</button>
+        </div>
+      </div>
+      <div id="smartCityMap"></div>
+      <div id="smartCityDetails" class="text-xs md:text-sm text-white/90 pt-1"></div>
+    </section>
+
+    <section id="adminPanel" class="rounded-2xl border border-amber-400/40 bg-black/35 p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-amber-200">لوحة التحكم</h2>
+        <span id="aleemToast" class="text-xs text-amber-300"></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_DATA = {
+      theme: 'emerald-gold',
+      plots: [
+        { id: 'p1', title: 'أرض النرجس 01', block: 'حي النرجس', area: 650, totalPrice: 1950000, status: 'available', overlayText: 'متاح فوري' },
+        { id: 'p2', title: 'فيلا الياسمين 04', block: 'حي الياسمين', area: 420, totalPrice: 2650000, status: 'reserved', overlayText: 'تشطيب فاخر' },
+        { id: 'p3', title: 'أرض تجارية 12', block: 'طريق الملك فهد', area: 1200, totalPrice: 5400000, status: 'available', overlayText: 'واجهة رئيسية' },
+        { id: 'p4', title: 'وحدة سكنية 09', block: 'حي الملقا', area: 310, totalPrice: 1480000, status: 'sold', overlayText: 'مباعة' }
+      ],
+      luxuryStyle: {
+        palette: 'gold-royal',
+        buttonShine: 'gold-royal',
+        headerOverlayText: 'عروض حصرية على الأراضي السكنية والتجارية — احجز معاينتك الآن',
+        headerOverlayVisible: true,
+        tickerVisible: true,
+        tickerText: 'شركة عليم العقارية — فرص استثمارية وأراضٍ سكنية وتجارية مميزة'
+      },
+      typographyExt: {
+        fontFamily: 'Cairo',
+        fontSizePx: 16,
+        fontWeight: '600',
+        fontStyle: 'normal'
+      },
+      sections: [
+        { id: 'sec-plots', titleAr: 'الأراضي والسكن', titleEn: 'Plots & Housing', visible: true },
+        { id: 'sec-ads', titleAr: 'الإعلانات العقارية', titleEn: 'Real Estate Ads', visible: true },
+        { id: 'sec-map', titleAr: 'الخريطة التفاعلية', titleEn: 'Smart Map', visible: true }
+      ]
+    };
+
+    const STORAGE_KEY = 'aleem_preview_data_v1';
+    let appData = loadAppData();
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(raw));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function persistAppData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function isEn() {
+      return document.documentElement.lang === 'en';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('aleemToast');
+      if (!el) return;
+      el.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.textContent = ''; }, 3000);
+    }
+
+    function smartEsc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aleem-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          appData = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed, {
+            luxuryStyle: Object.assign({}, DEFAULT_DATA.luxuryStyle, parsed.luxuryStyle || {}),
+            typographyExt: Object.assign({}, DEFAULT_DATA.typographyExt, parsed.typographyExt || {}),
+            sections: Array.isArray(parsed.sections) ? parsed.sections : DEFAULT_DATA.sections
+          });
+          persistAppData();
+          initSmartExperiences();
+          syncLuxuryAdminUI();
+          applyLuxuryDesign();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch {
+          showToast('ملف JSON غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllToDefault() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      persistAppData();
+      initSmartExperiences();
+      syncLuxuryAdminUI();
+      applyLuxuryDesign();
+      showToast('تمت استعادة الإعدادات الافتراضية');
+    }
+
+    const SHINY_THEMES = {
+      'gold-royal': { nameAr: 'ذهب ملكي لامع', nameEn: 'Royal Shiny Gold', bg: 'linear-gradient(135deg, #071f15 0%, #133b29 45%, #2a2109 100%)', accent: 'linear-gradient(135deg, #fff3b0 0%, #eab308 45%, #854d0e 100%)', text: '#fef9c3', border: '#facc15' },
+      'rose-gold-shine': { nameAr: 'ذهب وردي براق', nameEn: 'Rose Gold Shine', bg: 'linear-gradient(135deg, #241117 0%, #4a1e2b 50%, #2b1712 100%)', accent: 'linear-gradient(135deg, #ffe4e6 0%, #fb7185 45%, #be123c 100%)', text: '#fff1f2', border: '#fda4af' },
+      'champagne-gold': { nameAr: 'ذهب شامبانيا', nameEn: 'Champagne Gold', bg: 'linear-gradient(135deg, #1b1912 0%, #3a3322 50%, #1f1b10 100%)', accent: 'linear-gradient(135deg, #fefce8 0%, #fde047 50%, #a16207 100%)', text: '#fefce8', border: '#fde047' },
+      'diamond-ice': { nameAr: 'ألماس نقي لامع', nameEn: 'Pure Diamond Shine', bg: 'linear-gradient(135deg, #081826 0%, #12324a 50%, #0b2233 100%)', accent: 'linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #0284c7 100%)', text: '#f0f9ff', border: '#7dd3fc' },
+      'silver-mirror': { nameAr: 'فضة براقة كالمرآة', nameEn: 'Mirror Silver Shine', bg: 'linear-gradient(135deg, #14171a 0%, #2b3036 50%, #181c20 100%)', accent: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 48%, #475569 100%)', text: '#f8fafc', border: '#e2e8f0' }
+    };
+
+    const ARABIC_FONTS_10 = [
+      { id: 'Cairo', label: 'Cairo (كايرو)' },
+      { id: 'Tajawal', label: 'Tajawal (تجوال)' },
+      { id: 'Amiri', label: 'Amiri (أميري)' },
+      { id: 'Almarai', label: 'Almarai (المراعي)' },
+      { id: 'IBM Plex Sans Arabic', label: 'IBM Plex Sans Arabic' },
+      { id: 'Changa', label: 'Changa (شانجا)' },
+      { id: 'Readex Pro', label: 'Readex Pro (ريدكس)' },
+      { id: 'Noto Kufi Arabic', label: 'Noto Kufi Arabic (كوفي)' },
+      { id: 'El Messiri', label: 'El Messiri (المسيري)' },
+      { id: 'Rubik', label: 'Rubik (روبيك)' }
+    ];
+
+    function loadArabicFontsLink() {
+      if (document.getElementById('aleemArabicFontsLink')) return;
+      const families = ARABIC_FONTS_10.map(f => `family=${encodeURIComponent(f.id)}:wght@400;600;700;800`).join('&');
+      const link = document.createElement('link');
+      link.id = 'aleemArabicFontsLink';
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+      document.head.appendChild(link);
+    }
+
+    function applyLuxuryDesign() {
+      loadArabicFontsLink();
+      const pal = SHINY_THEMES[appData.luxuryStyle.palette] || SHINY_THEMES['gold-royal'];
+      const btnPal = SHINY_THEMES[appData.luxuryStyle.buttonShine] || pal;
+      const typo = appData.typographyExt;
+
+      document.body.style.background = pal.bg;
+      document.body.style.color = pal.text;
+      document.body.style.fontFamily = `'${typo.fontFamily}', sans-serif`;
+      document.body.style.fontSize = `${Number(typo.fontSizePx) || 16}px`;
+      document.body.style.fontWeight = typo.fontWeight || '600';
+      document.body.style.fontStyle = typo.fontStyle || 'normal';
+
+      document.documentElement.style.setProperty('--aleem-btn-grad', btnPal.accent);
+      document.documentElement.style.setProperty('--aleem-border', pal.border);
+
+      document.querySelectorAll('button').forEach(btn => {
+        if (btn.dataset.skipShiny === '1') return;
+        btn.classList.add('aleem-shiny-btn');
+      });
+
+      const heroContainer = document.getElementById('heroSlideImg')?.parentElement;
+      if (heroContainer) {
+        let overlay = document.getElementById('aleemHeaderOverlayText');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'aleemHeaderOverlayText';
+          overlay.className = 'aleem-header-overlay rounded-xl px-4 py-2 text-sm md:text-base font-bold my-2 text-center';
+          heroContainer.parentElement.appendChild(overlay);
+        }
+        const txt = (appData.luxuryStyle.headerOverlayText || '').trim();
+        overlay.textContent = txt;
+        overlay.classList.toggle('hidden', !appData.luxuryStyle.headerOverlayVisible || !txt);
+      }
+
+      let tickerWrap = document.getElementById('aleemTickerBar');
+      if (!tickerWrap) {
+        tickerWrap = document.createElement('div');
+        tickerWrap.id = 'aleemTickerBar';
+        tickerWrap.className = 'w-full overflow-hidden border-y border-amber-400/50 bg-black/45 py-2 px-3 text-xs md:text-sm';
+        tickerWrap.innerHTML = `<div class="aleem-ticker-track gap-12"><span id="aleemTickerContentA"></span><span id="aleemTickerContentB"></span></div>`;
+        document.body.insertBefore(tickerWrap, document.body.firstChild);
+      }
+      const tText = appData.luxuryStyle.tickerText || '';
+      document.getElementById('aleemTickerContentA').textContent = tText;
+      document.getElementById('aleemTickerContentB').textContent = tText;
+      tickerWrap.classList.toggle('hidden', !appData.luxuryStyle.tickerVisible || !tText.trim());
+
+      document.querySelectorAll('[data-plot-id]').forEach(card => {
+        const plot = (appData.plots || []).find(p => String(p.id) === String(card.getAttribute('data-plot-id')));
+        let badge = card.querySelector('.aleem-plot-overlay-badge');
+        const label = (plot?.overlayText || '').trim();
+        if (!label) { if (badge) badge.remove(); return; }
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'aleem-plot-overlay-badge';
+          card.appendChild(badge);
+        }
+        badge.textContent = label;
+      });
+
+      renderDynamicSectionsBar();
+    }
+
+    function renderDynamicSectionsBar() {
+      let bar = document.getElementById('aleemDynamicSectionsBar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'aleemDynamicSectionsBar';
+        bar.className = 'max-w-6xl mx-auto px-4 flex flex-wrap gap-2';
+        document.querySelector('main').prepend(bar);
+      }
+      bar.innerHTML = (appData.sections || []).filter(s => s.visible !== false).map(s => `
+        <span class="px-3 py-1.5 rounded-full text-xs border border-amber-300/60 bg-black/35">${smartEsc(s.titleAr)}</span>
+      `).join('');
+    }
+
+    function mountLuxuryAdminControls() {
+      const host = document.getElementById('adminPanel');
+      if (!host || document.getElementById('aleemLuxuryAdminBox')) return;
+      const box = document.createElement('div');
+      box.id = 'aleemLuxuryAdminBox';
+      box.className = 'space-y-5 text-right';
+      box.innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs mb-1">لون الخلفية والتصميم</label>
+            <select id="luxPaletteSelect" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white">
+              ${Object.entries(SHINY_THEMES).map(([k, v]) => `<option value="${k}">${v.nameAr} — ${v.nameEn}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs mb-1">لمعة الأزرار</label>
+            <select id="luxButtonSelect" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white">
+              ${Object.entries(SHINY_THEMES).map(([k, v]) => `<option value="${k}">${v.nameAr}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs mb-1">الخط العربي (10 خطوط)</label>
+            <select id="luxFontFamily" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white">
+              ${ARABIC_FONTS_10.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs mb-1">حجم الخط (px)</label>
+            <input id="luxFontSize" type="number" min="12" max="32" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1">سُمك الخط</label>
+            <select id="luxFontWeight" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white">
+              <option value="400">عادي (400)</option>
+              <option value="600">متوسط (600)</option>
+              <option value="700">عريض (700)</option>
+              <option value="800">سميك جداً (800)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs mb-1">الميلان</label>
+            <select id="luxFontStyle" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white">
+              <option value="normal">مستقيم</option>
+              <option value="italic">مائل</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 text-xs"><input id="luxHeaderToggle" type="checkbox" /><span>إظهار الكتابة على الهيدر</span></label>
+            <input id="luxHeaderText" type="text" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white" />
+          </div>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 text-xs"><input id="luxTickerToggle" type="checkbox" /><span>إظهار الشريط المتحرك</span></label>
+            <textarea id="luxTickerText" rows="2" class="w-full rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white"></textarea>
+          </div>
+        </div>
+        <div class="space-y-2 border-t border-amber-400/30 pt-4">
+          <div class="text-sm font-bold text-amber-200">الكتابة على صور قطع الأراضي والسكن</div>
+          <div class="flex flex-wrap gap-2">
+            <select id="luxPlotSelect" class="rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white min-w-[200px]"></select>
+            <input id="luxPlotOverlayText" type="text" class="flex-1 rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white" />
+            <button type="button" onclick="savePlotOverlayText()" class="px-4 py-2 rounded-xl font-bold">حفظ نص القطعة</button>
+          </div>
+        </div>
+        <div class="space-y-3 border-t border-amber-400/30 pt-4">
+          <div class="text-sm font-bold text-amber-200">إضافة الأقسام وتعديلها</div>
+          <div class="flex flex-wrap gap-2">
+            <input id="newSectionAr" type="text" placeholder="اسم القسم بالعربية" class="rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white" />
+            <input id="newSectionEn" type="text" placeholder="Section Name (EN)" class="rounded-xl bg-black/60 border border-amber-400/40 p-2 text-white" />
+            <button type="button" onclick="addLuxurySection()" class="px-4 py-2 rounded-xl font-bold">+ إضافة قسم</button>
+          </div>
+          <div id="luxSectionsList" class="space-y-2"></div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveLuxurySettings()" class="px-6 py-2.5 rounded-xl font-bold">حفظ وتطبيق جميع التعديلات</button>
+        </div>
+      `;
+      host.appendChild(box);
+      syncLuxuryAdminUI();
+    }
+
+    function syncLuxuryAdminUI() {
+      const s = appData.luxuryStyle;
+      const t = appData.typographyExt;
+      document.getElementById('luxPaletteSelect').value = s.palette;
+      document.getElementById('luxButtonSelect').value = s.buttonShine;
+      document.getElementById('luxFontFamily').value = t.fontFamily;
+      document.getElementById('luxFontSize').value = t.fontSizePx;
+      document.getElementById('luxFontWeight').value = t.fontWeight;
+      document.getElementById('luxFontStyle').value = t.fontStyle;
+      document.getElementById('luxHeaderToggle').checked = !!s.headerOverlayVisible;
+      document.getElementById('luxHeaderText').value = s.headerOverlayText || '';
+      document.getElementById('luxTickerToggle').checked = !!s.tickerVisible;
+      document.getElementById('luxTickerText').value = s.tickerText || '';
+
+      const plotSel = document.getElementById('luxPlotSelect');
+      plotSel.innerHTML = (appData.plots || []).map(p => `<option value="${smartEsc(p.id)}">${smartEsc(p.title)}</option>`).join('');
+      const inp = document.getElementById('luxPlotOverlayText');
+      if (appData.plots.length) inp.value = appData.plots[0].overlayText || '';
+      plotSel.onchange = () => {
+        const found = appData.plots.find(x => String(x.id) === String(plotSel.value));
+        inp.value = found?.overlayText || '';
+      };
+      renderLuxurySectionsAdmin();
+    }
+
+    function saveLuxurySettings() {
+      appData.luxuryStyle.palette = document.getElementById('luxPaletteSelect').value;
+      appData.luxuryStyle.buttonShine = document.getElementById('luxButtonSelect').value;
+      appData.luxuryStyle.headerOverlayVisible = document.getElementById('luxHeaderToggle').checked;
+      appData.luxuryStyle.headerOverlayText = document.getElementById('luxHeaderText').value;
+      appData.luxuryStyle.tickerVisible = document.getElementById('luxTickerToggle').checked;
+      appData.luxuryStyle.tickerText = document.getElementById('luxTickerText').value;
+      appData.typographyExt = {
+        fontFamily: document.getElementById('luxFontFamily').value,
+        fontSizePx: Number(document.getElementById('luxFontSize').value) || 16,
+        fontWeight: document.getElementById('luxFontWeight').value,
+        fontStyle: document.getElementById('luxFontStyle').value
+      };
+      persistAppData();
+      applyLuxuryDesign();
+      showToast('تم حفظ وتطبيق التعديلات');
+    }
+
+    function savePlotOverlayText() {
+      const id = document.getElementById('luxPlotSelect').value;
+      const plot = appData.plots.find(p => String(p.id) === String(id));
+      if (!plot) return;
+      plot.overlayText = document.getElementById('luxPlotOverlayText').value;
+      persistAppData();
+      initSmartExperiences();
+      showToast('تم حفظ نص القطعة');
+    }
+
+    function addLuxurySection() {
+      const titleAr = document.getElementById('newSectionAr').value.trim();
+      const titleEn = document.getElementById('newSectionEn').value.trim() || titleAr;
+      if (!titleAr) return;
+      appData.sections.push({ id: 'sec-' + Date.now(), titleAr, titleEn, visible: true });
+      document.getElementById('newSectionAr').value = '';
+      document.getElementById('newSectionEn').value = '';
+      persistAppData();
+      renderLuxurySectionsAdmin();
+      renderDynamicSectionsBar();
+    }
+
+    function updateLuxurySection(id, key, val) {
+      const sec = appData.sections.find(s => s.id === id);
+      if (!sec) return;
+      sec[key] = val;
+      persistAppData();
+      renderDynamicSectionsBar();
+    }
+
+    function removeLuxurySection(id) {
+      appData.sections = appData.sections.filter(s => s.id !== id);
+      persistAppData();
+      renderLuxurySectionsAdmin();
+      renderDynamicSectionsBar();
+    }
+
+    function renderLuxurySectionsAdmin() {
+      document.getElementById('luxSectionsList').innerHTML = (appData.sections || []).map(s => `
+        <div class="flex flex-wrap items-center gap-2 bg-black/40 p-2 rounded-xl border border-amber-400/25">
+          <input type="text" value="${smartEsc(s.titleAr)}" onchange="updateLuxurySection('${s.id}','titleAr',this.value)" class="rounded-lg bg-black/60 border border-amber-400/30 px-2 py-1 text-xs text-white" />
+          <input type="text" value="${smartEsc(s.titleEn || '')}" onchange="updateLuxurySection('${s.id}','titleEn',this.value)" class="rounded-lg bg-black/60 border border-amber-400/30 px-2 py-1 text-xs text-white" />
+          <label class="text-xs flex items-center gap-1"><input type="checkbox" ${s.visible !== false ? 'checked' : ''} onchange="updateLuxurySection('${s.id}','visible',this.checked)" />ظاهر</label>
+          <button type="button" data-skip-shiny="1" onclick="removeLuxurySection('${s.id}')" class="px-2 py-1 rounded-lg bg-red-700/80 text-white text-xs">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function initSmartExperiences() {
+      const plots = appData.plots || [];
+      const city = document.getElementById('smartCityMap');
+      city.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-3">${plots.map(p => `
+        <button type="button" data-plot-id="${smartEsc(p.id)}" onclick="selectSmartCityPlot('${smartEsc(p.id)}')" class="relative rounded-xl border border-amber-400/40 p-3 text-start bg-black/45 min-h-[105px]">
+          <b class="text-amber-200 text-xs block">${smartEsc(p.title)}</b>
+          <div class="text-[11px] mt-1">${Number(p.area).toLocaleString('ar-SA')} م²</div>
+          <div class="text-[11px] opacity-85">${p.status === 'available' ? 'متاحة' : p.status === 'reserved' ? 'محجوزة' : 'مباعة'}</div>
+        </button>
+      `).join('')}</div>`;
+      if (plots.length) selectSmartCityPlot(plots[0].id);
+      applyLuxuryDesign();
+    }
+
+    function selectSmartCityPlot(id) {
+      const p = appData.plots.find(x => String(x.id) === String(id));
+      if (!p) return;
+      document.getElementById('smartCityDetails').innerHTML = `<b>${smartEsc(p.title)}</b> · ${smartEsc(p.block)} · المساحة: ${Number(p.area).toLocaleString('ar-SA')} م² · السعر: ${Number(p.totalPrice).toLocaleString('ar-SA')} ر.س`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSmartExperiences();
+      mountLuxuryAdminControls();
+      applyLuxuryDesign();
+    });
+  </script>
+</body>
+</html>
